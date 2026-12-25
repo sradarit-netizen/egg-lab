@@ -121,7 +121,12 @@ a.btn{text-decoration:none;color:#000;display:inline-flex;align-items:center}
 .dv .r i{border-width:2px}
 .sec .in{background:#fff}input[type=file]{font-size:13px}input[type=file]::file-selector-button{border:0;background:#fff;border-radius:99px;padding:8px 16px;margin-right:10px;font:700 13px Anuphan,sans-serif;cursor:pointer}
 table{border-radius:14px;overflow:hidden}th,td{border-bottom:1px solid #ececec}
-.row1 .nav{display:flex;align-items:center;gap:4px;margin-left:auto;margin-right:4px;flex:none}.row1 .nav .x{font-size:22px;line-height:1;width:38px;height:38px}#mpos{font-size:13px;color:var(--soft);min-width:40px;text-align:center}@media(max-width:1400px){#mpos{display:none}}
+#mpos{font-size:13px;color:var(--soft);margin-left:auto;margin-right:6px;flex:none}
+/* previous / next sit outside the window, in the middle of each side */
+@media(min-width:901px){.md{padding:2vh 76px}}
+.arw{position:fixed;top:50%;transform:translateY(-50%);z-index:2;width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:#000;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}.arw:hover{background:#f0f0f2}.arw.l{left:14px}.arw.r{right:14px}
+@media(max-width:900px){.arw{width:40px;height:40px;font-size:24px;top:auto;bottom:14px;transform:none}}
+.sec .cml,.cml{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:8px}.cml li{background:#fff;border-radius:14px;padding:10px 12px}.cml .who{font-weight:700;font-size:13px}.cml .when{font-size:12px;color:var(--soft);margin-left:6px}.cml .txt{margin-top:4px;white-space:pre-wrap}.cml .stx{margin-top:6px;font-size:12px;color:var(--soft)}
 .stsel{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line,#ccc);background:#fff}
 /* keep the 9:16 design whole: squeeze the side panel and legend first */
 .box{grid-template-columns:minmax(0,1fr) clamp(320px,34vw,520px)}
@@ -139,9 +144,9 @@ table{border-radius:14px;overflow:hidden}th,td{border-bottom:1px solid #ececec}
 <section id="comments"><div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2>All comments</h2><div class="acts"><a class="btn" href="https://docs.google.com/spreadsheets/d/1pqR0LhIwPY8CFthBAM3OT-mkXiJAiNJzqUez9JrF5S8/edit" target="_blank" rel="noopener">เปิด Google Sheet ↗</a><button class="btn" id="csv">ดาวน์โหลด CSV</button></div></div>
 <p id="syncNote" style="font-size:13px;color:var(--red);margin-top:6px"></p><div id="ctab" style="margin-top:12px"></div></section>
 </main>
-<div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box" id="box">
+<div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="mTitle"><button class="arw l" id="mprev" aria-label="ชิ้นก่อนหน้า">‹</button><button class="arw r" id="mnext" aria-label="ชิ้นถัดไป">›</button><div class="box" id="box">
  <div class="pv" id="pv"></div>
- <div class="side"><div class="top"><div class="row1"><span class="id" id="mId"></span><h2 id="mTitle"></h2><div class="nav"><button class="x" id="mprev" aria-label="ชิ้นก่อนหน้า">‹</button><span id="mpos"></span><button class="x" id="mnext" aria-label="ชิ้นถัดไป">›</button></div><button class="x" id="mx" aria-label="ปิด">×</button></div><div id="mSt"></div></div>
+ <div class="side"><div class="top"><div class="row1"><span class="id" id="mId"></span><h2 id="mTitle"></h2><span id="mpos"></span><button class="x" id="mx" aria-label="ปิด">×</button></div><div id="mSt"></div></div>
   <div id="mBody"></div></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -432,10 +437,10 @@ function open(id){cur=id;if(ys){ys.stop();ys=null}const it=ITEMS[id];$('mId').te
  else{if(YS.SPEC[id]){const c=document.createElement('canvas');ys=YS.make(id,c);c.style.aspectRatio=`${ys.w}/${ys.h}`;c.setAttribute('role','img');c.setAttribute('aria-label',ys.label);pv.appendChild(c);ys.replay();ys.start()}else pv.insertAdjacentHTML('beforeend',`<div class="ph">${READY.has(id)?'ภาพจาก Figma จะวางที่นี่':`ภาพจะมา ${it.due}<br><small>ระหว่างนี้อ่านสเปกด้านขวาได้</small>`}</div>`);
   h=`<div class="sec"><h3>คืออะไร</h3><p>${esc(it.what)}</p></div>`+(IDEAS[id]?`<div class="sec"><h3>แนวคิดสำคัญ</h3><ul class="ideas">${IDEAS[id].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:'')+
    `<div class="sec"><h3>สเปกสำหรับ dev</h3><div class="lab">วิธีทำ</div><ul>${it.dev.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="lab">เสร็จเมื่อ</div><ul>${it.done.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
- h+=READY.has(id)?`<form class="sec cm" id="cmf"><h3>คอมเมนต์ ${id}</h3><p class="lab">อยากให้ดู: ${esc(it.ask)}</p><label for="cmt" style="position:absolute;left:-9999px">คอมเมนต์</label><textarea id="cmt" required placeholder="พิมพ์คอมเมนต์"></textarea><div class="row"><span class="n2" id="cmn"></span><button class="btn r">ส่ง</button></div></form>`
+ h+=READY.has(id)?`<form class="sec cm" id="cmf"><h3>คอมเมนต์ ${id}</h3><p class="lab">อยากให้ดู: ${esc(it.ask)}</p><ul class="cml" id="cml"></ul><label for="cmt" style="position:absolute;left:-9999px">คอมเมนต์</label><textarea id="cmt" required placeholder="พิมพ์คอมเมนต์"></textarea><div class="row"><span class="n2" id="cmn"></span><button class="btn r">ส่ง</button></div></form>`
   :`<div class="sec"><div class="waitbox">ชิ้นนี้ยังรอ จะได้ดู <b>${it.due}</b> ตอนนั้นจะคอมเมนต์ได้</div></div>`;
  $('mBody').innerHTML=h;if(id==='Y6')wireP6();
- const f=$('cmf');if(f){const cnt=()=>{const n=store.filter(c=>c.id===id).length;$('cmn').textContent=n?`มีแล้ว ${n} คอมเมนต์`:''};cnt();f.onsubmit=e=>{e.preventDefault();const w=$('who').value.trim();if(!w){toast('ใส่ชื่อด้านบนก่อนนะ');$('who').focus();return}const t=$('cmt').value.trim();if(!t)return;const nc={uid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),id,who:w,text:t,view:'design',ds:'ใหม่',vs:'รอ'};store.push(nc);save();api({action:'add',row:toRow(nc)});$('cmt').value='';cnt();table();toast('ส่งแล้ว')}}
+ const f=$('cmf');if(f){const cnt=()=>{const L=store.filter(c=>c.id===id).sort((a,b)=>a.at.localeCompare(b.at));$('cmn').textContent=L.length?`มีแล้ว ${L.length} คอมเมนต์`:'';listCm(id)};cnt();f.onsubmit=e=>{e.preventDefault();const w=$('who').value.trim();if(!w){toast('ใส่ชื่อด้านบนก่อนนะ');$('who').focus();return}const t=$('cmt').value.trim();if(!t)return;const nc={uid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),id,who:w,text:t,view:'design',ds:'ใหม่',vs:'รอ'};store.push(nc);save();api({action:'add',row:toRow(nc)});$('cmt').value='';cnt();table();toast('ส่งแล้ว')}}
  {const L=Object.keys(ITEMS);$('mpos').textContent=`${L.indexOf(id)+1} / ${L.length}`}
  $('md').classList.add('on');document.body.style.overflow='hidden';if(!document.activeElement||!/^m(prev|next)$/.test(document.activeElement.id))$('mx').focus()}
 function close(){$('md').classList.remove('on');document.body.style.overflow='';if(p6)p6.stop();if(ys){ys.stop();ys=null}const c=document.querySelector(`.card[data-id="${cur}"]`);c&&c.focus()}
@@ -486,7 +491,9 @@ function wireP6(){const S=p6.S,U={s:' s','×':'×','':'',รอบ:' รอบ',
 document.fonts.ready.then(()=>new Promise(r=>setTimeout(r,300))).then(()=>{Object.keys(YS.SPEC).forEach(id=>{const c=document.createElement('canvas'),y=YS.make(id,c);y.at(id==='Y5'?2.4:id==='Y1'?3.4:1.2);const v=$('v-'+id);if(v)v.innerHTML=`<img alt="${y.label}" src="${c.toDataURL('image/jpeg',.8)}">`});const c=document.createElement('canvas');c.width=1080;c.height=1920;const t=P6.make(c);t.S.safe=false;t.at(3.2);const v=$('v-Y6');if(v){v.innerHTML=`<img alt="Y6 still: a red dot with a face, Group and Region words" src="${c.toDataURL('image/jpeg',.8)}">`}});
 // ---------- comments ----------
 const IDS=Object.keys(ITEMS);
-function table(){const rows=store.map((c,i)=>({...c,i})).sort((a,b)=>IDS.indexOf(a.id)-IDS.indexOf(b.id)||a.at.localeCompare(b.at));$('ccount').textContent=store.length?`(${store.length})`:'';
+// comments for one item, listed inside its window
+function listCm(id){const e=$('cml');if(!e)return;const L=store.filter(c=>c.id===id).sort((a,b)=>a.at.localeCompare(b.at));e.innerHTML=L.map(c=>`<li><div><span class="who">${esc(c.who)}</span><span class="when">${new Date(c.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div><div class="txt">${esc(c.text)}</div><div class="stx">Designer: ${esc(c.ds||'ใหม่')} · Dev: ${esc(c.vs||'รอ')}</div></li>`).join('')}
+function table(){if(cur&&$('md').classList.contains('on'))listCm(cur);const rows=store.map((c,i)=>({...c,i})).sort((a,b)=>IDS.indexOf(a.id)-IDS.indexOf(b.id)||a.at.localeCompare(b.at));$('ccount').textContent=store.length?`(${store.length})`:'';
  IDS.forEach(id=>{const n=store.filter(c=>c.id===id).length,e=document.querySelector(`[data-n="${id}"]`);if(e)e.textContent=n?`💬 ${n}`:''});
  const sel=(k,i,opts,v)=>`<select class="stsel" data-k="${k}" data-i="${i}" aria-label="${k==='ds'?'สถานะ designer':'สถานะ dev'}">${opts.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select>`;
  $('ctab').innerHTML=rows.length?`<div style="overflow-x:auto"><table><thead><tr><th>เมื่อ</th><th>ชิ้น</th><th>ชื่อ</th><th>คอมเมนต์</th><th>Designer</th><th>Dev</th><th></th></tr></thead><tbody>${rows.map(c=>`<tr><td>${new Date(c.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(c.id)}</td><td>${esc(c.who)}</td><td>${esc(c.text)}</td><td>${sel('ds',c.i,DS,c.ds)}</td><td>${sel('vs',c.i,VS,c.vs)}</td><td><button class="btn" data-del="${c.i}" aria-label="ลบ">×</button></td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--soft)">ยังไม่มีคอมเมนต์</p>';
