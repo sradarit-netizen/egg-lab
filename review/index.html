@@ -281,18 +281,23 @@ function dotAt(cv,tn,ms,t,s,X,Y,o={}){const c=o.buf;if(c.width!==s||c.height!==s
  body(c,q,t,ms,{W:s,geo:G,res:o.res||360,eyeK:3.1,faceZ:.9,ghost:o.ghost??0,face:SHARED.face||P6.face()||undefined,sway:o.sway});cv.getContext('2d').drawImage(c,X-s/2,Y-s/2);return k}
 const txt=(x,s,X,Y,font,col,al='center')=>{x.font=font;x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,X,Y)};
 const wrap=(x,s,X,Y,w,lh,font,col,al='left')=>{x.font=font;const out=[];let line='';for(const ch of s.split(' ')){const tt=line?line+' '+ch:ch;if(x.measureText(tt).width>w&&line){out.push(line);line=ch}else line=tt}out.push(line);out.forEach((l,i)=>txt(x,l,X,Y+i*lh,font,col,al));return out.length};
+function wordsAt(x,st,t,k,cx,cy,sc){if(k===0&&!st.out){st.out=true;st.oT=t}else if(k!==0&&st.out){st.out=false;st.iT=t}
+ const B=[];(P6.GL[SHARED.grp]||[]).forEach(([w,X,Y],i)=>B.push([w,X,Y,0,i]));(P6.RL[SHARED.reg]||[]).forEach(([w,X,Y],i)=>B.push([w,X,Y,1,i]));
+ x.font=`300 ${57*sc}px Inter,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';
+ B.forEach(([w,X,Y,blk,i])=>{const T=w.toUpperCase(),d=blk*.2+i*.08,sg=blk?1:-1,u=st.out?E.easeOutBack((t-st.oT-d)/.75):1-E.easeIn((t-st.iT-d*.6)/.45);if(u<=.001)return;const m=Math.min(1,u);
+  const ww=x.measureText(T).width/sc,tx=cx+(X+ww/2-540)*sc,ty=cy+(Y+30-858)*sc;x.save();x.translate(cx+(tx-cx)*u,cy+(ty-cy)*u+Math.sin(u*Math.PI)*60*sc*sg);x.rotate((1-m)*.5*sg);x.scale(.35+.65*m,.35+.65*m);x.fillText(T,0,0);x.restore()})}
 const SPEC={
  Y1:{w:1080,h:1350,label:'Y1 Portrait rules: one dot with every side, and what each side means'},
  Y2:{w:1080,h:1350,label:'Y2 Legend: how to read a portrait in three lines'},
- Y3:{w:1080,h:1080,label:'Y3 Your dot: one person, face and joined milestones'},
+ Y3:{w:1080,h:1350,label:'Y3 Your dot: one person, face, joined milestones, and Group and Region words that come out with the face'},
  Y4:{w:1080,h:1080,label:'Y4 Variations: 1, 3, 6 and 11 milestones side by side'},
  Y5:{w:1080,h:2670,label:'Y5 Your dot forms: while loading the joined sides sprout as seeds in milestone order, then grow and the 06 result screen appears'}};
 function make(id,cv){const sp=SPEC[id];cv.width=sp.w;cv.height=sp.h;const x=cv.getContext('2d'),bufs=[...Array(4)].map(()=>document.createElement('canvas')),tns=[...Array(4)].map(()=>turner(G));
- let clock=0,last=0,raf=0;const S=SHARED;
+ let clock=0,last=0,raf=0;const S=SHARED,ws={out:false,oT:-9,iT:-99};
  const draw={
  Y1(t){x.fillStyle='#fff';x.fillRect(0,0,1080,1350);const all=[0,1,2,3,4,5,6,7,8,9,10];
   txt(x,'PORTRAIT RULES',72,90,'300 44px Inter,sans-serif',INK,'left');txt(x,'กฎของ dot · ใช้ชุดเดียวทุกจอ',72,146,'600 34px Anuphan,sans-serif',SOFT,'left');
-  const k=dotAt(cv,tns[0],all,t,640,540,560,{buf:bufs[0],res:400});
+  const k=dotAt(cv,tns[0],all,t,640,540,560,{buf:bufs[0],res:400});wordsAt(x,ws,t,k,540,560,.68);
   x.fillStyle=k?RED:INK;x.beginPath();x.roundRect(340,880,400,64,32);x.fill();txt(x,k?`ด้าน ${two(k)} · milestone`:'ด้าน 00 · หน้าคุณ',540,913,'700 32px Anuphan,sans-serif','#fff');
   txt(x,k?MS[k-1]:'ด้านหน้าเสมอ · รูปจริง',540,985,'300 38px Inter,sans-serif',INK);
   const R=[['12 ด้าน','ด้าน 00 = หน้า · ด้าน 01–11 = milestone'],['ตำแหน่งตายตัว','ทุกคนใช้ด้านเดียวกันต่อ milestone'],['ไม่ร่วม = ไม่มีด้าน','ร่วม = ด้านแดงพร้อมชื่อ'],['ร่วมเยอะ = หมุนเร็ว','หมุนจากหน้า ไล่ 01 → 11 แล้วกลับหน้า']];
@@ -301,8 +306,8 @@ function make(id,cv){const sp=SPEC[id];cv.width=sp.w;cv.height=sp.h;const x=cv.g
   const rows=[[[],'หน้า = คุณ','ทุก dot เริ่มที่หน้าของเจ้าของ'],[[0,4,9],'1 ด้านแดง = 1 milestone ที่ร่วม','มีชื่อ milestone อยู่บนด้าน'],[[0,1,2,3,4,5,6,7,8,9,10],'ร่วมเยอะ = หมุนเร็ว','ไม่ต้องนับ ดูจากจังหวะ']];
   rows.forEach(([ms,a,b],i)=>{const y=330+i*350;dotAt(cv,tns[i],ms,t+i*.7,300,230,y,{buf:bufs[i],res:300});wrap(x,a,420,y-34,600,50,'700 40px Anuphan,sans-serif',INK);txt(x,b,420,y+44,'400 30px Anuphan,sans-serif',SOFT,'left')});
   x.fillStyle='#eee';x.fillRect(72,1260,936,2);txt(x,'ด้านไม่มีชื่อ = ไม่ได้ร่วม จึงไม่แสดง',540,1300,'400 28px Anuphan,sans-serif',SOFT)},
- Y3(t){x.fillStyle='#fff';x.fillRect(0,0,1080,1080);dotAt(cv,tns[0],S.ms,t,820,540,470,{buf:bufs[0],res:420});
-  txt(x,S.name,540,930,'700 64px Anuphan,sans-serif','#262626');txt(x,`ร่วม ${S.ms.length} milestone`,540,1005,'400 38px Anuphan,sans-serif',SOFT)},
+ Y3(t){x.fillStyle='#fff';x.fillRect(0,0,1080,1350);const k=dotAt(cv,tns[0],S.ms,t,820,540,600,{buf:bufs[0],res:420});wordsAt(x,ws,t,k,540,600,.87);
+  txt(x,S.name,540,1180,'700 64px Anuphan,sans-serif','#262626');txt(x,`ร่วม ${S.ms.length} milestone`,540,1255,'400 38px Anuphan,sans-serif',SOFT)},
  Y4(t){x.fillStyle='#fff';x.fillRect(0,0,1080,1080);const V=[[4],[0,4,9],[0,2,4,6,8,10],[0,1,2,3,4,5,6,7,8,9,10]];
   V.forEach((ms,i)=>{const X=270+(i%2)*540,Y=245+Math.floor(i/2)*520;dotAt(cv,tns[i],ms,t,420,X,Y,{buf:bufs[i],res:300});txt(x,`${ms.length} milestone`,X,Y+250,'700 36px Anuphan,sans-serif',INK);txt(x,ms.length===1?'หมุนช้าสุด':ms.length===11?'หมุนเร็วสุด':' ',X,Y+296,'400 28px Anuphan,sans-serif',SOFT)})},
  Y5(t){// Shin 05d (loading) then 06 (result), drawn at 3x of the 360-wide frames
@@ -329,12 +334,12 @@ function make(id,cv){const sp=SPEC[id];cv.width=sp.w;cv.height=sp.h;const x=cv.g
   x.strokeStyle='#000';x.lineWidth=6;x.beginPath();x.roundRect(75,2433,930,162,81);x.stroke();txt(x,'ดูภาพรวมทั้งองค์กร',540,2514,'700 57px Anuphan,sans-serif','#000');x.restore()}};
  const frame=()=>{x.setTransform(1,0,0,1,0,0);draw[id](clock)};
  function loop(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;frame();raf=requestAnimationFrame(loop)}
- return{S,start(){if(!raf){last=0;raf=requestAnimationFrame(loop)}},stop(){cancelAnimationFrame(raf);raf=0},at(t){clock=t;frame()},replay(){clock=0;tns.forEach(o=>{o.q=o.a=G.Q[0];o.k=0;o.t=-9})},label:sp.label,w:sp.w,h:sp.h}}
+ return{S,start(){if(!raf){last=0;raf=requestAnimationFrame(loop)}},stop(){cancelAnimationFrame(raf);raf=0},at(t){clock=t;frame()},replay(){clock=0;ws.out=false;ws.oT=-9;ws.iT=-99;tns.forEach(o=>{o.q=o.a=G.Q[0];o.k=0;o.t=-9})},label:sp.label,w:sp.w,h:sp.h}}
 return{make,SPEC}})();
 
 const G=[
 ['Your portrait · phone','dot ของแต่ละคน และวิดีโอที่เอาไปแชร์',[
- ['Y1','Portrait rules','25 Dec','ข้อมูลแต่ละช่องกลายเป็นรูปร่าง สี และการเคลื่อนไหวอย่างไร','กฎข้อไหนอ่านยาก หรือยังไม่ตรงกับแบรนด์','rsq',['input: milestones ที่ร่วม (0–11), รูปหน้า','output: ค่าตั้งของ dot 1 ตัว (ด้าน, ความเร็วหมุน)'],['ทุกจอใช้กฎชุดเดียว','ไม่มี group / region ใน portrait']],
+ ['Y1','Portrait rules','25 Dec','ข้อมูลแต่ละช่องกลายเป็นรูปร่าง สี และการเคลื่อนไหวอย่างไร','กฎข้อไหนอ่านยาก หรือยังไม่ตรงกับแบรนด์','rsq',['input: milestones ที่ร่วม (0–11), รูปหน้า','output: ค่าตั้งของ dot 1 ตัว (ด้าน, ความเร็วหมุน)'],['ทุกจอใช้กฎชุดเดียว','Group / Region เป็นคำที่ออกมาพร้อมหน้า ไม่อยู่บนตัว dot']],
  ['Y2','Legend · how to read','25 Dec','คำอธิบายสั้นๆ ว่าด้าน สี และความเร็วหมายถึงอะไร','อ่านครั้งเดียวเข้าใจไหม','rsq',['component legend ใช้ซ้ำบนมือถือและจอฮอลล์'],['อ่านจบใน 5 วินาที']],
  ['Y3','Your dot · 1 person','25 Dec','dot ของคุณ: หน้า 1 ด้าน + 1 ด้านต่อ milestone ที่ร่วม ร่วมเยอะหมุนเร็ว','ความเร็วและจังหวะการหมุน','rsq',['renderer ตัวเดียว (three.js) รับค่าจาก Y1','ข้อความใช้ text styles ใน Figma'],['1, 5 และ 11 milestones ดูต่างกันชัด','หน้าคนยังคมตอนหมุน']],
  ['Y4','Variations','25 Dec','dot ร่วม 1 / 3 / 6 / 11 milestones เทียบกัน','มีแบบไหนที่ดูแปลกหรือผิด','rsq',['ชุดข้อมูลทดสอบ JSON ครบทุกกรณี'],['ทุกกรณีผ่าน renderer เดียวกัน']],
@@ -362,7 +367,7 @@ const TEASE={"E1": "iVBORw0KGgoAAAANSUhEUgAAAFMAAACQCAIAAAD7rMBNAAARjklEQVR4Xu1d
 const READY=new Set(['Y1','Y2','Y3','Y4','Y5','Y6']);
 // selling points for each item: the key ideas only
 const IDEAS={
- Y1:['dot มี 12 ด้าน: ด้าน 00 คือหน้าของคุณ ด้าน 01–11 คือ milestone ทีละข้อ','ตำแหน่งด้านตายตัว ทุกคนใช้ด้านเดียวกันต่อ milestone','ร่วม = ด้านแดงพร้อมชื่อ ไม่ร่วม = ไม่มีด้านนั้นเลย','ร่วมเยอะ หมุนเร็ว: หมุนจากหน้า ไล่ 01 → 11 แล้วกลับหน้า','ภาพนี้เปิดครบทุกด้านเพื่อให้เห็นกฎ ของจริงแต่ละคนจะมีเฉพาะด้านที่ร่วม'],
+ Y1:['dot มี 12 ด้าน: ด้าน 00 คือหน้าของคุณ ด้าน 01–11 คือ milestone ทีละข้อ','Group และ Region เป็นคำที่วิ่งออกมาตอนหน้าอยู่ข้างหน้า แล้ววิ่งกลับตอนหมุนไป milestone เหมือน Y6','ตำแหน่งด้านตายตัว ทุกคนใช้ด้านเดียวกันต่อ milestone','ร่วม = ด้านแดงพร้อมชื่อ ไม่ร่วม = ไม่มีด้านนั้นเลย','ร่วมเยอะ หมุนเร็ว: หมุนจากหน้า ไล่ 01 → 11 แล้วกลับหน้า','ภาพนี้เปิดครบทุกด้านเพื่อให้เห็นกฎ ของจริงแต่ละคนจะมีเฉพาะด้านที่ร่วม'],
  Y2:['อ่านได้ 3 อย่างจาก dot เดียว: ใคร (หน้า), ร่วมอะไร (ด้านแดง), ร่วมเยอะแค่ไหน (ความเร็ว)','ตัวอย่างจริงขยับอยู่ข้างคำอธิบาย ไม่ต้องจำสัญลักษณ์','ใช้ legend ชุดนี้ซ้ำได้ทั้งบนมือถือและจอใหญ่'],
  Y3:['dot ของคนเดียว ไม่มีกรอบ IG: ใช้เป็นตัวละครหลักในหน้าเว็บ','หน้าจริงอยู่กลาง ด้านแดงเฉพาะ milestone ที่ร่วม','ชื่อกับจำนวน milestone อยู่ใต้ dot'],
  Y4:['เทียบ 4 แบบ: ร่วม 1, 3, 6 และ 11 ข้อ','ทุกแบบใช้ renderer ตัวเดียวกับ Y6','ยิ่งร่วมเยอะ ด้านยิ่งเยอะ และหมุนเร็วขึ้น เห็นความต่างได้ทันที'],
@@ -378,9 +383,9 @@ IDEAS_Y6={Y6:[
 // which data each item shows, and how: the data matrix, per item
 const VARS=[['face','รูปหน้า'],['name','ชื่อ'],['ms','Milestone ที่ร่วม'],['count','จำนวน milestone'],['grp','Group'],['reg','Region'],['time','ลำดับเวลาที่เข้าร่วม']];
 const DATA={
- Y1:{face:'กลาง dot',name:'UI',ms:'ด้าน dot',count:'ความเร็วหมุน',grp:'ชิป UI',reg:'ชิป UI'},
+ Y1:{face:'กลาง dot',ms:'ด้าน dot',count:'ความเร็วหมุน',grp:'คำซ้ายบน · ออกพร้อมหน้า',reg:'คำขวาล่าง · ออกพร้อมหน้า'},
  Y2:{face:'อธิบาย',ms:'อธิบาย',count:'อธิบาย'},
- Y3:{face:'กลาง dot',name:'ใต้ dot',ms:'ด้าน dot',count:'ความเร็วหมุน'},
+ Y3:{face:'กลาง dot',name:'ใต้ dot',ms:'ด้าน dot',count:'ความเร็วหมุน',grp:'คำซ้ายบน · ออกพร้อมหน้า',reg:'คำขวาล่าง · ออกพร้อมหน้า'},
  Y4:{face:'กลาง dot',ms:'1 / 3 / 6 / 11 ข้อ',count:'ความเร็วหมุน'},
  Y5:{face:'ขึ้นก่อน · กลาง dot',name:'UI หน้า 06',ms:'ด้านงอกเป็นเมล็ด แล้วขยาย + ชิป',count:'จำนวนด้าน',grp:'UI หน้า 06',reg:'UI หน้า 06'},
  Y6:{face:'กลาง dot · สีจริง',name:'ใต้ dot',ms:'ด้าน dot · ไล่ 01 → 11',count:'ความเร็วหมุน + จำนวนด้าน',grp:'คำซ้ายบน · ออกพร้อมหน้า',reg:'คำขวาล่าง · ออกพร้อมหน้า'},
@@ -439,7 +444,7 @@ const KN=[
 const LAYER={dot:['กลไกของ dot','ใช้กับทุกชิ้น Y1–Y6','#1f1f1f'],join:['กลไกการรวม','เพิ่มเข้ามาใน Y5 และ Y6','#1f5bff'],share:['กลไก share image','เพิ่มเข้ามาเฉพาะ Y6','#b8008a']};
 const KL={turn:'dot',hold:'dot',act:'dot',flyK:'join',stag:'join',rounds:'share',st:'share',sb:'share'};
 const USE={Y1:['dot'],Y2:['dot'],Y3:['dot'],Y4:['dot'],Y5:['dot','join'],Y6:['dot','join','share']};
-const INPUT={Y1:[],Y2:[],Y3:['ms','name','pic'],Y4:['pic'],Y5:['ms','name','pic'],Y6:['ms','grp','reg','name','pic']};
+const INPUT={Y1:['grp','reg'],Y2:[],Y3:['ms','grp','reg','name','pic'],Y4:['pic'],Y5:['ms','name','pic'],Y6:['ms','grp','reg','name','pic']};
 let store=[];try{store=JSON.parse(localStorage.getItem('bme-cm')||'[]')}catch{}
 // Google Sheet sync: paste the Apps Script web app URL here. Empty = this browser only.
 const SHEET_API='https://script.google.com/macros/s/AKfycbyrf26M65d5IQbdHoGntln3SZOMNWXfB2aBfNl9vosKabxEG5UCrF87qYTAiN9uydgi/exec';
@@ -463,7 +468,7 @@ function open(id){cur=id;if(ys){ys.stop();ys=null}const it=ITEMS[id];$('mId').te
  const pv=$('pv');pv.innerHTML='';
  let h='';
  pv.insertAdjacentHTML('beforeend',dvHtml(id));
- if(id==='Y6'){pv.appendChild(p6cv);if(!p6)p6=P6.make(p6cv);['turn','hold','act','flyK','stag'].forEach(k=>p6.S[k]=MECH[k]);p6.S.ms=SHARED.ms;p6.S.name=SHARED.name;if(SHARED.face)p6.S.face=SHARED.face;p6.onPhase((t,kind)=>{const e=$('now');if(e)e.textContent=t;const on=LIT[kind]||[];document.querySelectorAll('#dv .r').forEach(r=>r.classList.toggle('on',on.includes(r.dataset.v)))});p6.replay();p6.start();h=p6Panel()}
+ if(id==='Y6'){pv.appendChild(p6cv);if(!p6)p6=P6.make(p6cv);['turn','hold','act','flyK','stag'].forEach(k=>p6.S[k]=MECH[k]);p6.S.ms=SHARED.ms;p6.S.name=SHARED.name;p6.S.grp=SHARED.grp;p6.S.reg=SHARED.reg;if(SHARED.face)p6.S.face=SHARED.face;p6.onPhase((t,kind)=>{const e=$('now');if(e)e.textContent=t;const on=LIT[kind]||[];document.querySelectorAll('#dv .r').forEach(r=>r.classList.toggle('on',on.includes(r.dataset.v)))});p6.replay();p6.start();h=p6Panel()}
  else{if(YS.SPEC[id]){const c=document.createElement('canvas');ys=YS.make(id,c);c.style.aspectRatio=`${ys.w}/${ys.h}`;c.setAttribute('role','img');c.setAttribute('aria-label',ys.label);pv.appendChild(c);ys.replay();ys.start()}else if(TEASE[id])pv.insertAdjacentHTML('beforeend',`<figure class="tzf"><img alt="ภาพร่าง ${id} จาก Figma" src="data:image/png;base64,${TEASE[id]}"><figcaption>ภาพร่างจากสเปกใน Figma · ภาพจริงมา ${it.due}</figcaption></figure>`);else pv.insertAdjacentHTML('beforeend',`<div class="ph">${READY.has(id)?'ภาพจาก Figma จะวางที่นี่':`ภาพจะมา ${it.due}<br><small>ระหว่างนี้อ่านสเปกด้านขวาได้</small>`}</div>`);
   h=`<div class="sec"><h3>คืออะไร</h3><p>${esc(it.what)}</p></div>`+(IDEAS[id]?`<div class="sec"><h3>แนวคิดสำคัญ</h3><ul class="ideas">${IDEAS[id].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:'')+(YS.SPEC[id]?inputHtml(id,SHARED)+mechSec(id):'')+
    `<div class="sec"><h3>สเปกสำหรับ dev</h3><div class="lab">วิธีทำ</div><ul>${it.dev.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="lab">เสร็จเมื่อ</div><ul>${it.done.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
@@ -482,7 +487,7 @@ document.querySelectorAll('.card').forEach(b=>b.onclick=()=>open(b.dataset.id));
 // ---------- Y6 panel ----------
 function mechHtml(id){const lay=USE[id]||[];return lay.map(L=>{const[t,sub,col]=LAYER[L];return`<div class="lay" style="--lc:${col}"><div class="lh"><b>${t}</b><span>${sub}</span></div>${KN.filter(k=>KL[k[0]]===L).map(([k,l,u,mn,mx,st,why,dev])=>`<div class="sl"><div class="t"><label for="k-${k}">${l}</label><output id="o-${k}"></output></div><div class="rng"><input type="range" id="k-${k}" min="${mn}" max="${mx}" step="${st}"><i style="left:calc(${(P6.PICK[k]-mn)/(mx-mn)*100}% - 1px)"></i></div><span class="why">${why}</span><span class="dev">${dev}</span></div>`).join('')}${L==='share'?'<label class="sw"><input type="checkbox" id="guide"> แสดงเส้น safe zone (ไม่ติดไปในวิดีโอ)</label>':''}</div>`}).join('')+(lay.length<3?`<p class="later">${lay.includes('join')?'':'Y5 จะเพิ่ม <b style="color:#1f5bff">กลไกการรวม</b> · '}Y6 จะเพิ่ม <b style="color:#b8008a">กลไก share image</b></p>`:'')}
 function inputHtml(id,S){const f=INPUT[id]||[],ch=(list,key,multi,cls='')=>list.map((v,i)=>`<button type="button" class="chip ${cls}" data-k="${key}" data-v="${esc(v)}" aria-pressed="false">${multi?`<span class="n">${String(i+1).padStart(2,'0')}</span>`:''}${esc(v)}</button>`).join('');
- if(!f.length)return`<div class="sec"><h3>ลองใส่ข้อมูล</h3><p class="later">ชิ้นนี้เป็นภาพอธิบายที่ตั้งค่าไว้ตายตัว ลองใส่ข้อมูลได้ใน Y3, Y5 และ Y6</p></div>`;
+ if(!f.length)return`<div class="sec"><h3>ลองใส่ข้อมูล</h3><p class="later">ชิ้นนี้เป็นภาพอธิบายที่ตั้งค่าไว้ตายตัว ลองใส่ข้อมูลได้ใน Y1, Y3, Y5 และ Y6</p></div>`;
  return`<div class="sec"><h3>ลองใส่ข้อมูล</h3>${f.includes('ms')?`<div class="lab">Milestone ที่ร่วม · เลือกได้หลายข้อ</div><div class="chips" id="cMs">${ch(MS,'ms',true,'ms')}</div>`:''}${f.includes('grp')?`<div class="lab">Group · เลือก 1</div><div class="chips" id="cG">${ch(Object.keys(P6.GL),'grp')}</div>`:''}${f.includes('reg')?`<div class="lab">Region · เลือก 1</div><div class="chips" id="cR">${ch(Object.keys(P6.RL),'reg')}</div>`:''}${f.includes('name')?`<label class="lab" for="iName">ชื่อ</label><input class="in" id="iName" value="${esc(S.name)}">`:''}${f.includes('pic')?`<label class="lab" for="iPic">รูปหน้า (ไม่ย้อมสี)</label><input id="iPic" type="file" accept="image/*">`:''}<p class="later">ข้อมูลที่ใส่ใช้ร่วมกันทุกชิ้น เปลี่ยนแล้วไปชิ้นอื่นก็ยังอยู่</p></div>`}
 const mechSec=(id,extra='')=>`<div class="sec"><h3>กลไกการขยับ <span style="flex:1"></span><label class="sw"><input type="checkbox" id="insp"> Inspect (dev)</label></h3>
   <div class="pick"><span class="badge" id="pickB">✓ Designer's pick</span><button type="button" class="btn" id="pickR" hidden>↺ กลับค่าของ Noi</button></div>
@@ -495,6 +500,7 @@ function wireMech(id,T,after){const U={s:' s','×':'×','':'',รอบ:' รอ
  $('insp').onchange=e=>{$('box').classList.toggle('insp',e.target.checked);if(e.target.checked&&id==='Y6')showIns(insT)};syncK();return syncK}
 function wireInput(id,S,onMs){const c=$('cMs');if(c){const sync=()=>c.querySelectorAll('.chip').forEach((b,i)=>b.setAttribute('aria-pressed',S.ms.includes(i)));c.querySelectorAll('.chip').forEach((b,i)=>b.onclick=()=>{S.ms=S.ms.includes(i)?S.ms.filter(v=>v!==i):[...S.ms,i].sort((a,c)=>a-c);if(!S.ms.length)S.ms=[i];SHARED.ms=S.ms;sync();onMs&&onMs()});sync()}
  const n=$('iName');if(n)n.oninput=e=>{S.name=SHARED.name=e.target.value};
+ [['cG','grp'],['cR','reg']].forEach(([cid,k])=>{const c=$(cid);if(!c)return;const sy=()=>c.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[k]));c.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{S[k]=SHARED[k]=b.dataset.v;sy()}));sy()});
  const pic=$('iPic');if(pic)pic.onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const cc=document.createElement('canvas');cc.width=cc.height=360;const g=cc.getContext('2d'),q=Math.min(im.width,im.height);g.beginPath();g.arc(180,180,180,0,TAU);g.clip();g.drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,360,360);SHARED.face=cc;if(p6)p6.S.face=cc;URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)}}
 function p6Panel(){const S=p6.S,ch=(list,key,multi,cls='')=>list.map((v,i)=>`<button type="button" class="chip ${cls}" data-k="${key}" data-v="${esc(v)}" aria-pressed="false">${multi?`<span class="n">${String(i+1).padStart(2,'0')}</span>`:''}${esc(v)}</button>`).join('');
  return `<div class="sec"><h3>แนวคิดสำคัญ</h3><ul class="ideas">${IDEAS.Y6.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
