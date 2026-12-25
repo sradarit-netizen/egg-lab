@@ -406,7 +406,7 @@ const KN=[
  ['sb','safe zone ล่าง','px',0,400,2,'วัดจาก IG Story บน iPhone','S.sb']];
 let store=[];try{store=JSON.parse(localStorage.getItem('bme-cm')||'[]')}catch{}
 // Google Sheet sync: paste the Apps Script web app URL here. Empty = this browser only.
-const SHEET_API='';
+const SHEET_API='https://script.google.com/macros/s/AKfycbyrf26M65d5IQbdHoGntln3SZOMNWXfB2aBfNl9vosKabxEG5UCrF87qYTAiN9uydgi/exec';
 const DS=['ใหม่','รับทราบ','แก้แล้ว','ไม่แก้'],VS=['รอ','ทำแล้ว'];
 store.forEach(c=>{c.uid=c.uid||(c.at+'-'+Math.random().toString(36).slice(2,7));c.ds=c.ds||'ใหม่';c.vs=c.vs||'รอ'});
 const api=async(body)=>{if(!SHEET_API)return null;try{const r=await fetch(SHEET_API,body?{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)}:{});return await r.json()}catch{return null}};
