@@ -121,6 +121,7 @@ a.btn{text-decoration:none;color:#000;display:inline-flex;align-items:center}
 .dv .r i{border-width:2px}
 .sec .in{background:#fff}input[type=file]{font-size:13px}input[type=file]::file-selector-button{border:0;background:#fff;border-radius:99px;padding:8px 16px;margin-right:10px;font:700 13px Anuphan,sans-serif;cursor:pointer}
 table{border-radius:14px;overflow:hidden}th,td{border-bottom:1px solid #ececec}
+.stsel{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line,#ccc);background:#fff}
 </style></head><body>
 <header><div class="wrap"><div class="brand">Big Move Effects · Dot<small>Data portrait for True · review</small></div>
 <a class="btn" href="#comments">คอมเมนต์ทั้งหมด <span id="ccount"></span></a>
@@ -129,8 +130,8 @@ table{border-radius:14px;overflow:hidden}th,td{border-bottom:1px solid #ececec}
 <section class="hero"><h1>From one dot to everyone</h1><p>กดการ์ดเพื่อเปิดดูทีละชิ้น ชิ้นที่ดูได้แล้วคอมเมนต์ได้เลย ชิ้นที่ยังรอ มีสเปกให้อ่านก่อน และบอกวันที่จะได้ดู</p>
 <div class="key"><span class="st ok">ดูได้แล้ว</span> คอมเมนต์ได้ <span class="st wait">รอ · ดูได้ 30 Dec</span> อ่านสเปกได้ ภาพยังไม่มา <span id="sum" style="color:var(--soft)"></span></div></section>
 <div id="groups"></div>
-<section id="comments"><div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2>All comments</h2><div class="acts"><button class="btn" id="csv">ดาวน์โหลด CSV</button></div></div>
-<p style="font-size:13px;color:var(--red);margin-top:6px">คอมเมนต์เก็บไว้ในเบราว์เซอร์นี้เท่านั้น</p><div id="ctab" style="margin-top:12px"></div></section>
+<section id="comments"><div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2>All comments</h2><div class="acts"><a class="btn" href="https://docs.google.com/spreadsheets/d/1pqR0LhIwPY8CFthBAM3OT-mkXiJAiNJzqUez9JrF5S8/edit" target="_blank" rel="noopener">เปิด Google Sheet ↗</a><button class="btn" id="csv">ดาวน์โหลด CSV</button></div></div>
+<p id="syncNote" style="font-size:13px;color:var(--red);margin-top:6px"></p><div id="ctab" style="margin-top:12px"></div></section>
 </main>
 <div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box" id="box">
  <div class="pv" id="pv"></div>
@@ -348,6 +349,14 @@ const KN=[
  ['st','safe zone บน','px',0,400,2,'วัดจาก IG Story บน iPhone','S.st · ย่อทั้งเลย์เอาต์ k = (1920 − sb − st − 24) / 1766'],
  ['sb','safe zone ล่าง','px',0,400,2,'วัดจาก IG Story บน iPhone','S.sb']];
 let store=[];try{store=JSON.parse(localStorage.getItem('bme-cm')||'[]')}catch{}
+// Google Sheet sync: paste the Apps Script web app URL here. Empty = this browser only.
+const SHEET_API='';
+const DS=['ใหม่','รับทราบ','แก้แล้ว','ไม่แก้'],VS=['รอ','ทำแล้ว'];
+store.forEach(c=>{c.uid=c.uid||(c.at+'-'+Math.random().toString(36).slice(2,7));c.ds=c.ds||'ใหม่';c.vs=c.vs||'รอ'});
+const api=async(body)=>{if(!SHEET_API)return null;try{const r=await fetch(SHEET_API,body?{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)}:{});return await r.json()}catch{return null}};
+async function pull(){const r=await api();if(!r||!r.rows){syncMsg(false);return}const loc=store.filter(c=>!r.rows.some(x=>x.id===c.uid));store=r.rows.map(x=>({uid:x.id,at:x.at,id:x.item,who:x.name,text:x.comment,view:x.view,ds:x.designer_status||'ใหม่',vs:x.dev_status||'รอ'}));for(const c of loc){store.push(c);api({action:'add',row:toRow(c)})}save();syncMsg(true);table()}
+const toRow=c=>({id:c.uid,at:c.at,item:c.id,name:c.who,comment:c.text,view:c.view||'design',designer_status:c.ds,dev_status:c.vs});
+function syncMsg(ok){const e=$('syncNote');if(!e)return;e.style.color=ok?'var(--soft)':'var(--red)';e.textContent=ok?'คอมเมนต์รวมอยู่ใน Google Sheet แล้ว ทุกคนเห็นชุดเดียวกัน':(SHEET_API?'ต่อ Google Sheet ไม่ได้ตอนนี้ คอมเมนต์เก็บไว้ในเบราว์เซอร์นี้ก่อน':'ตอนนี้คอมเมนต์ยังเก็บในเบราว์เซอร์นี้เท่านั้น')}
 // old codes: O1–O6 are now E1–E6, P1–P6 are now Y1–Y6
 store.forEach(c=>{if(/^O[1-6]$/.test(c.id))c.id='E'+c.id.slice(1);if(/^P[1-6]$/.test(c.id))c.id='Y'+c.id.slice(1);if(/^D[1-4]$/.test(c.id))c.id='H'+c.id.slice(1)});
 const save=()=>{try{localStorage.setItem('bme-cm',JSON.stringify(store))}catch{}},toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)};
@@ -369,7 +378,7 @@ function open(id){cur=id;const it=ITEMS[id];$('mId').textContent=id;$('mTitle').
  h+=READY.has(id)?`<form class="sec cm" id="cmf"><h3>คอมเมนต์ ${id}</h3><p class="lab">อยากให้ดู: ${esc(it.ask)}</p><label for="cmt" style="position:absolute;left:-9999px">คอมเมนต์</label><textarea id="cmt" required placeholder="พิมพ์คอมเมนต์"></textarea><div class="row"><span class="n2" id="cmn"></span><button class="btn r">ส่ง</button></div></form>`
   :`<div class="sec"><div class="waitbox">ชิ้นนี้ยังรอ จะได้ดู <b>${it.due}</b> ตอนนั้นจะคอมเมนต์ได้</div></div>`;
  $('mBody').innerHTML=h;if(id==='Y6')wireP6();
- const f=$('cmf');if(f){const cnt=()=>{const n=store.filter(c=>c.id===id).length;$('cmn').textContent=n?`มีแล้ว ${n} คอมเมนต์`:''};cnt();f.onsubmit=e=>{e.preventDefault();const w=$('who').value.trim();if(!w){toast('ใส่ชื่อด้านบนก่อนนะ');$('who').focus();return}const t=$('cmt').value.trim();if(!t)return;store.push({at:new Date().toISOString(),id,who:w,text:t,view:'design'});save();$('cmt').value='';cnt();table();toast('ส่งแล้ว')}}
+ const f=$('cmf');if(f){const cnt=()=>{const n=store.filter(c=>c.id===id).length;$('cmn').textContent=n?`มีแล้ว ${n} คอมเมนต์`:''};cnt();f.onsubmit=e=>{e.preventDefault();const w=$('who').value.trim();if(!w){toast('ใส่ชื่อด้านบนก่อนนะ');$('who').focus();return}const t=$('cmt').value.trim();if(!t)return;const nc={uid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),id,who:w,text:t,view:'design',ds:'ใหม่',vs:'รอ'};store.push(nc);save();api({action:'add',row:toRow(nc)});$('cmt').value='';cnt();table();toast('ส่งแล้ว')}}
  $('md').classList.add('on');document.body.style.overflow='hidden';$('mx').focus()}
 function close(){$('md').classList.remove('on');document.body.style.overflow='';if(p6)p6.stop();const c=document.querySelector(`.card[data-id="${cur}"]`);c&&c.focus()}
 $('mx').onclick=close;$('md').onclick=e=>{if(e.target===$('md'))close()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('md').classList.contains('on'))close()});
@@ -418,10 +427,12 @@ document.fonts.ready.then(()=>new Promise(r=>setTimeout(r,300))).then(()=>{const
 const IDS=Object.keys(ITEMS);
 function table(){const rows=store.map((c,i)=>({...c,i})).sort((a,b)=>IDS.indexOf(a.id)-IDS.indexOf(b.id)||a.at.localeCompare(b.at));$('ccount').textContent=store.length?`(${store.length})`:'';
  IDS.forEach(id=>{const n=store.filter(c=>c.id===id).length,e=document.querySelector(`[data-n="${id}"]`);if(e)e.textContent=n?`💬 ${n}`:''});
- $('ctab').innerHTML=rows.length?`<table><thead><tr><th>เมื่อ</th><th>ชิ้น</th><th>ชื่อ</th><th>คอมเมนต์</th><th></th></tr></thead><tbody>${rows.map(c=>`<tr><td>${new Date(c.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(c.id)}</td><td>${esc(c.who)}</td><td>${esc(c.text)}</td><td><button class="btn" data-del="${c.i}" aria-label="ลบ">×</button></td></tr>`).join('')}</tbody></table>`:'<p style="color:var(--soft)">ยังไม่มีคอมเมนต์</p>';
- document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{store.splice(+b.dataset.del,1);save();table()})}
-$('csv').onclick=async()=>{const q=s=>`"${String(s).replace(/"/g,'""')}"`,csv='\ufeffwhen,item,name,comment\n'+store.map(c=>[c.at,c.id,c.who,c.text].map(q).join(',')).join('\n');
+ const sel=(k,i,opts,v)=>`<select class="stsel" data-k="${k}" data-i="${i}" aria-label="${k==='ds'?'สถานะ designer':'สถานะ dev'}">${opts.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select>`;
+ $('ctab').innerHTML=rows.length?`<div style="overflow-x:auto"><table><thead><tr><th>เมื่อ</th><th>ชิ้น</th><th>ชื่อ</th><th>คอมเมนต์</th><th>Designer</th><th>Dev</th><th></th></tr></thead><tbody>${rows.map(c=>`<tr><td>${new Date(c.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(c.id)}</td><td>${esc(c.who)}</td><td>${esc(c.text)}</td><td>${sel('ds',c.i,DS,c.ds)}</td><td>${sel('vs',c.i,VS,c.vs)}</td><td><button class="btn" data-del="${c.i}" aria-label="ลบ">×</button></td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--soft)">ยังไม่มีคอมเมนต์</p>';
+ document.querySelectorAll('.stsel').forEach(e=>e.onchange=()=>{const c=store[+e.dataset.i];c[e.dataset.k]=e.value;save();api({action:'status',id:c.uid,designer_status:c.ds,dev_status:c.vs})});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const c=store[+b.dataset.del];if(!confirm('ลบคอมเมนต์นี้?'))return;store.splice(+b.dataset.del,1);save();api({action:'delete',id:c.uid});table()})}
+$('csv').onclick=async()=>{const q=s=>`"${String(s).replace(/"/g,'""')}"`,csv='\ufeffwhen,item,name,comment,designer_status,dev_status\n'+store.map(c=>[c.at,c.id,c.who,c.text,c.ds,c.vs].map(q).join(',')).join('\n');
  const dl=window.claude&&window.claude.use?await window.claude.use('downloads').catch(()=>null):null;if(dl){try{await dl.save({filename:'big-move-comments.csv',data:csv})}catch{}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='big-move-comments.csv';a.click()};
-try{$('who').value=localStorage.getItem('bme-who')||''}catch{};$('who').oninput=()=>{try{localStorage.setItem('bme-who',$('who').value)}catch{}};table();
+try{$('who').value=localStorage.getItem('bme-who')||''}catch{};$('who').oninput=()=>{try{localStorage.setItem('bme-who',$('who').value)}catch{}};table();pull();
 </script></body></html>
