@@ -121,6 +121,7 @@ a.btn{text-decoration:none;color:#000;display:inline-flex;align-items:center}
 .dv .r i{border-width:2px}
 .sec .in{background:#fff}input[type=file]{font-size:13px}input[type=file]::file-selector-button{border:0;background:#fff;border-radius:99px;padding:8px 16px;margin-right:10px;font:700 13px Anuphan,sans-serif;cursor:pointer}
 table{border-radius:14px;overflow:hidden}th,td{border-bottom:1px solid #ececec}
+.row1 .nav{display:flex;align-items:center;gap:4px;margin-left:auto;margin-right:4px;flex:none}.row1 .nav .x{font-size:22px;line-height:1;width:38px;height:38px}#mpos{font-size:13px;color:var(--soft);min-width:40px;text-align:center}@media(max-width:1400px){#mpos{display:none}}
 .stsel{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line,#ccc);background:#fff}
 /* keep the 9:16 design whole: squeeze the side panel and legend first */
 .box{grid-template-columns:minmax(0,1fr) clamp(320px,34vw,520px)}
@@ -140,7 +141,7 @@ table{border-radius:14px;overflow:hidden}th,td{border-bottom:1px solid #ececec}
 </main>
 <div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box" id="box">
  <div class="pv" id="pv"></div>
- <div class="side"><div class="top"><div class="row1"><span class="id" id="mId"></span><h2 id="mTitle"></h2><button class="x" id="mx" aria-label="ปิด">×</button></div><div id="mSt"></div></div>
+ <div class="side"><div class="top"><div class="row1"><span class="id" id="mId"></span><h2 id="mTitle"></h2><div class="nav"><button class="x" id="mprev" aria-label="ชิ้นก่อนหน้า">‹</button><span id="mpos"></span><button class="x" id="mnext" aria-label="ชิ้นถัดไป">›</button></div><button class="x" id="mx" aria-label="ปิด">×</button></div><div id="mSt"></div></div>
   <div id="mBody"></div></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -435,9 +436,13 @@ function open(id){cur=id;if(ys){ys.stop();ys=null}const it=ITEMS[id];$('mId').te
   :`<div class="sec"><div class="waitbox">ชิ้นนี้ยังรอ จะได้ดู <b>${it.due}</b> ตอนนั้นจะคอมเมนต์ได้</div></div>`;
  $('mBody').innerHTML=h;if(id==='Y6')wireP6();
  const f=$('cmf');if(f){const cnt=()=>{const n=store.filter(c=>c.id===id).length;$('cmn').textContent=n?`มีแล้ว ${n} คอมเมนต์`:''};cnt();f.onsubmit=e=>{e.preventDefault();const w=$('who').value.trim();if(!w){toast('ใส่ชื่อด้านบนก่อนนะ');$('who').focus();return}const t=$('cmt').value.trim();if(!t)return;const nc={uid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),id,who:w,text:t,view:'design',ds:'ใหม่',vs:'รอ'};store.push(nc);save();api({action:'add',row:toRow(nc)});$('cmt').value='';cnt();table();toast('ส่งแล้ว')}}
- $('md').classList.add('on');document.body.style.overflow='hidden';$('mx').focus()}
+ {const L=Object.keys(ITEMS);$('mpos').textContent=`${L.indexOf(id)+1} / ${L.length}`}
+ $('md').classList.add('on');document.body.style.overflow='hidden';if(!document.activeElement||!/^m(prev|next)$/.test(document.activeElement.id))$('mx').focus()}
 function close(){$('md').classList.remove('on');document.body.style.overflow='';if(p6)p6.stop();if(ys){ys.stop();ys=null}const c=document.querySelector(`.card[data-id="${cur}"]`);c&&c.focus()}
-$('mx').onclick=close;$('md').onclick=e=>{if(e.target===$('md'))close()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('md').classList.contains('on'))close()});
+$('mx').onclick=close;$('md').onclick=e=>{if(e.target===$('md'))close()};document.addEventListener('keydown',e=>{if(!$('md').classList.contains('on'))return;if(e.key==='Escape')close();else if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)});
+// step to the next or previous item without closing the window
+function go(d){const L=Object.keys(ITEMS),i=(L.indexOf(cur)+d+L.length)%L.length;if(p6)p6.stop();open(L[i]);$(d>0?'mnext':'mprev').focus()}
+$('mprev').onclick=()=>go(-1);$('mnext').onclick=()=>go(1);
 document.querySelectorAll('.card').forEach(b=>b.onclick=()=>open(b.dataset.id));
 // ---------- Y6 panel ----------
 function p6Panel(){const S=p6.S,ch=(list,key,multi,cls='')=>list.map((v,i)=>`<button type="button" class="chip ${cls}" data-k="${key}" data-v="${esc(v)}" aria-pressed="false">${multi?`<span class="n">${String(i+1).padStart(2,'0')}</span>`:''}${esc(v)}</button>`).join('');
