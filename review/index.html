@@ -34,7 +34,7 @@ header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1.5px solid
 /* modal */
 .md{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:none;padding:2vh 2vw}.md.on{display:block}
 .box{background:#fff;height:96vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,520px);border:1.5px solid #000}
-.pv{background:#efefef;display:grid;place-items:center;min-height:0;padding:16px;position:relative}.pv canvas{height:100%;max-height:calc(96vh - 32px);width:auto;max-width:100%;aspect-ratio:9/16;background:#fff;box-shadow:0 0 0 1.5px #000;display:block}
+.pv{background:#efefef;display:grid;place-items:center;min-height:0;padding:16px;position:relative}.pv canvas{height:auto;max-height:calc(96vh - 32px);width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;background:#fff;box-shadow:0 0 0 1.5px #000;display:block}
 .pv .ph{width:min(100%,520px);aspect-ratio:16/10;border:1.5px dashed #999;display:grid;place-content:center;gap:6px;color:#777;text-align:center;padding:20px;background:#fff}
 .pv{grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:center}.pv>canvas,.pv>.ph{justify-self:center}
 .dv{align-self:center;display:grid;gap:8px;font-size:13px}.dv h4{margin:0 0 2px;font:700 12px Anuphan,sans-serif;color:var(--soft)}
@@ -122,12 +122,17 @@ a.btn{text-decoration:none;color:#000;display:inline-flex;align-items:center}
 .sec .in{background:#fff}input[type=file]{font-size:13px}input[type=file]::file-selector-button{border:0;background:#fff;border-radius:99px;padding:8px 16px;margin-right:10px;font:700 13px Anuphan,sans-serif;cursor:pointer}
 table{border-radius:14px;overflow:hidden}th,td{border-bottom:1px solid #ececec}
 .stsel{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line,#ccc);background:#fff}
+/* keep the 9:16 design whole: squeeze the side panel and legend first */
+.box{grid-template-columns:minmax(0,1fr) clamp(320px,34vw,520px)}
+.pv{grid-template-columns:clamp(132px,13vw,200px) minmax(0,1fr)}
+@media(max-width:1100px){.pv .dv{font-size:13px}}
+@media(max-width:900px){.box{grid-template-columns:1fr}.pv{grid-template-columns:1fr}.pv canvas{max-height:calc(55vh - 32px)}}
 </style></head><body>
 <header><div class="wrap"><div class="brand">Big Move Effects · Dot<small>Data portrait for True · review</small></div>
 <a class="btn" href="#comments">คอมเมนต์ทั้งหมด <span id="ccount"></span></a>
 <label for="who" style="position:absolute;left:-9999px">ชื่อของคุณ</label><input id="who" placeholder="ชื่อของคุณ / your name" autocomplete="name"></div></header>
 <main class="wrap">
-<section class="hero"><h1>From one dot to everyone</h1><p>กดการ์ดเพื่อเปิดดูทีละชิ้น ชิ้นที่ดูได้แล้วคอมเมนต์ได้เลย ชิ้นที่ยังรอ มีสเปกให้อ่านก่อน และบอกวันที่จะได้ดู</p>
+<section class="hero">
 <div class="key"><span class="st ok">ดูได้แล้ว</span> คอมเมนต์ได้ <span class="st wait">รอ · ดูได้ 30 Dec</span> อ่านสเปกได้ ภาพยังไม่มา <span id="sum" style="color:var(--soft)"></span></div></section>
 <div id="groups"></div>
 <section id="comments"><div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2>All comments</h2><div class="acts"><a class="btn" href="https://docs.google.com/spreadsheets/d/1pqR0LhIwPY8CFthBAM3OT-mkXiJAiNJzqUez9JrF5S8/edit" target="_blank" rel="noopener">เปิด Google Sheet ↗</a><button class="btn" id="csv">ดาวน์โหลด CSV</button></div></div>
