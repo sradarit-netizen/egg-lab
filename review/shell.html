@@ -272,7 +272,7 @@ const SCp=620;function render4(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff'
 let FMODE='av';const PV=[];window.setFace=m=>{FMODE=m};
 window.addPhotos=srcs=>srcs.forEach(src=>{const im=new Image();im.onload=()=>{const S=160,mk=f=>{const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.beginPath();x.arc(S/2,S/2,S/2,0,TAU);x.clip();
   const k=Math.max(S/im.width,S/im.height);x.drawImage(im,(S-im.width*k)/2,(S-im.height*k)/2,im.width*k,im.height*k);if(f){const d=x.getImageData(0,0,S,S),a=d.data;for(let i=0;i<a.length;i+=4){const l=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)/255;
-   if(f==='bw'){a[i]=a[i+1]=a[i+2]=l*255}else{/* red duotone: dark red in the shadows, white in the highlights */const r=Math.min(255,90+l*330),g=Math.max(0,(l-.45)/.55)*255;a[i]=r;a[i+1]=g;a[i+2]=g}}x.putImageData(d,0,0)}return c};
+   if(f==='bw'){a[i]=a[i+1]=a[i+2]=l*255}else{/* red tint, built like her layers: black-and-white photo, the same photo on top set to multiply (l*l), then a solid #FF0000 layer set to screen: 1-(1-base)(1-red) */const m=l*l;a[i]=255;a[i+1]=a[i+2]=m*255}}x.putImageData(d,0,0)}return c};
   PV.push({bw:mk("bw"),red:mk("red"),col:mk(null)})};im.src=src});
 const faceOf=p=>{if(FMODE==='av'||!PV.length)return p.face;const v=PV[(p.pi??(p.pi=Math.floor(Math.random()*1e6)))%PV.length];return v[FMODE]||p.face};
 window.faceOf=faceOf;
