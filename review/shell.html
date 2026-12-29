@@ -25,10 +25,10 @@ html,body{margin:0;height:100%;background:#e9e9e9;font-family:Anuphan,sans-serif
 #sheet .row .n{font:700 14px Anuphan,sans-serif;color:#f00}#sheet .row .t{font:400 16px Anuphan,sans-serif;line-height:1.25}#sheet .row .c{font:700 14px Anuphan,sans-serif}#sheet .row .g{color:#111;text-align:right}
 #sheet .row.on .t{font-weight:700}
 /* floating card: our addition. It links Your dot and Everyone, each showing the other */
-#fc{position:absolute;right:10px;bottom:160px;width:118px;background:#fff;border:2px solid #111;padding:8px 8px 9px;z-index:5;cursor:pointer;transition:width .35s,height .35s,padding .35s}
+#fc{position:absolute;right:10px;bottom:160px;width:118px;background:#fff;border:2px solid #111;border-radius:16px;padding:8px 8px 9px;z-index:5;cursor:pointer;transition:width .35s,height .35s,padding .35s}
 #fc canvas{display:block;width:64px;height:64px;margin:0 auto 3px}
 #fc .k{font:700 10px Anuphan,sans-serif;color:#f00;letter-spacing:.02em}
-#fc .nm{font:700 12px Anuphan,sans-serif;line-height:1.2}#fc .at{font:400 10px Anuphan,sans-serif;color:#555;line-height:1.3}
+#fc .nm{font:700 12px Anuphan,sans-serif;line-height:1.2}#fc .at{display:none;font:400 10px Anuphan,sans-serif;color:#555;line-height:1.3}
 #fc .go{font:700 11px Anuphan,sans-serif;margin-top:5px;display:flex;justify-content:space-between}
 #fc .x{position:absolute;right:4px;top:2px;border:0;background:none;font:700 16px Anuphan,sans-serif;cursor:pointer;color:#111;line-height:1}
 #fc.min{width:50px;height:50px;padding:0;border-radius:999px;overflow:hidden}
@@ -332,6 +332,8 @@ function show(){window.VZ=vz();$('tabs').style.display=STATE==='home'&&!YOURS?'f
  [...$('tabs').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.v===TAB));
  $('fck').textContent=YOURS?'EVERYONE':'YOUR BIG MOVE';$('fcn').textContent=YOURS?'ทุกคนในองค์กร':ME_ATTR.name;$('fca').textContent=YOURS?S4.length.toLocaleString()+' Big Moves Makers':ME_ATTR.grp+' · '+ME_ATTR.reg;$('fcg').textContent=YOURS?'ดูภาพรวมทั้งองค์กร':'ดู Your Big Move';
  if(STATE==='det'){const c=counts()[DET];$('bc').innerHTML=`${TAB==='ms'?'ทั้งหมด':TAB==='grp'?'Group':'Region'} › <b>${MS[DET]}</b>`;$('dt').textContent=MS[DET];$('dd').textContent=DESC[DET]||'';$('dn').textContent=c.toLocaleString();$('more').textContent=`+${Math.max(0,c-60).toLocaleString()} คน · ไม่แสดงชื่อ`}
+ // the card only lives on the main 'ทั้งหมด' view (and on Your Big Move, to come back); Group, Region and detail have their own legend
+ $('fc').style.display=YOURS||(STATE==='home'&&TAB==='ms')?'':'none';
  rows();window.onShell&&window.onShell({STATE,TAB,DET,YOURS})}
 function openDet(m){STATE='det';DET=m;ST.auto=false;setView('ms',now());setMs(m,now());$('sheet').classList.remove('open');show()}
 function home(){STATE='home';DET=null;ST.auto=TAB==='ms';show()}
