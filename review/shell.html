@@ -141,7 +141,8 @@ function glyph(x,y,r,p,k,al){X.globalAlpha=al;const n=11,lw=Math.max(1,r*.13);X.
  p.ms.forEach(m=>{const a=-Math.PI/2+m*TAU/n,on=k===m+1,L=r*(on?1:.78),ca=Math.cos(a),sa=Math.sin(a);X.strokeStyle=on?'#f00':'#ff4d4d';X.lineWidth=on?lw*1.5:lw;X.beginPath();X.moveTo(x+ca*r*.32,y+sa*r*.32);X.lineTo(x+ca*L,y+sa*L);X.stroke();X.fillStyle=X.strokeStyle;X.beginPath();X.arc(x+ca*L,y+sa*L,Math.max(1,r*(on?.2:.15)),0,TAU);X.fill()});
  X.strokeStyle='#111';X.lineWidth=Math.max(1,r*.1);X.beginPath();X.arc(x,y,r*.22,0,TAU);X.stroke();if(k===0){X.fillStyle='#111';X.fill()}X.globalAlpha=1}
 function dotImg(p,s,t,k,yfam){s=Math.max(8,Math.round(s));if(p.buf.width!==s)p.buf.width=p.buf.height=s;const q=p.q||send(p.tn,k,t,1.15);body(p.buf,q,t+p.ph*9,p.ms,{W:s,res:Math.min(360,Math.round(s*1.3)),eyeK:3.1,faceZ:.9,face:p.face,ghost:0,sway:.5,noText:s<260,look:yfam?null:{seam:2.2*s/200,shade:.3,mark:0}});return p.buf}
-function txt(t,x,y,f,c,al='left'){X.font=f;X.fillStyle=c;X.textAlign=al;X.textBaseline='middle';X.fillText(t,x,y)}
+/* HALO: a white outline drawn as copies around the text (works for Thai too, where strokeText can't be used) */
+let HALO=0;function txt(t,x,y,f,c,al='left'){X.font=f;X.textAlign=al;X.textBaseline='middle';if(HALO){X.fillStyle='#fff';for(let k=0;k<12;k++){const a=k*Math.PI/6;X.fillText(t,x+Math.cos(a)*HALO,y+Math.sin(a)*HALO)}}X.fillStyle=c;X.fillText(t,x,y)}
 // zoom: cell size from 880 px (just you) to 34 px (everyone)
 const z0=880,z1=34;function cellAt(t){const u=sm((t-2)/6.5);return z0*Math.pow(z1/z0,u)}
 function render1(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff';X.fillRect(0,0,1080,1920);
@@ -209,7 +210,8 @@ var ON=11,SIDE=m=>m===ON?0:m+1,JN=(o,m)=>m===ON||o.p.ms.includes(m),MSN=m=>m===O
 const MS4=3,J4=S4.filter(o=>JN(o,MS4)).length;
 const DZ=1.5;
 // a pane deep in the scene: group k sits k panes away along z, so the camera flies through one group after another
-function panePos(o,k){return[o.b[0]*1.05,o.b[1]*1.05,k*DZ+o.jit[2]*.2]}
+/* each layer fills the screen rectangle (not a ball): a stable spot per person in a box shaped like the screen */
+function panePos(o,k){const L=CW>CH,ax=L?2.05:1.32,ay=L?1.0:2.45,u=((o.jit[1]+.5)*7.13+(o.jit[0]+.5)*3.7)%1,v=((o.jit[2]+.5)*5.31+(o.jit[1]+.5)*2.9)%1;return[(u*2-1)*ax,(v*2-1)*ay,k*DZ+o.jit[2]*.2]}
 // ---------- idea 4 state: tap a chip to force a milestone or a view; otherwise it plays by itself ----------
 /* Our Next Move closes every loop: the coin turns back to its front, everyone joins, and the whole crowd forms the 45° arrow of the CI */
 const SEQ=[0,1,2,3,4,5,6,7,8,9,10,ON],STEP=2.6,TT=1.15,INTRO=1.2;
@@ -245,7 +247,7 @@ const SCp=620;function render4(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff'
   const BZ=1.1;let p=tilt([(x-CX)/SCp*f*(1+bk*BZ/(F+1.2)),(y-CY)/SCp*f*(1+bk*BZ/(F+1.2)),o.zz*.8*(1-bk*.6)+bk*BZ]);const kk=(F+1.2)/(F+1.2+p[2]);return{x:CX+p[0]*SCp*kk,y:CY+p[1]*SCp*kk,k:kk,z:p[2],cs:lay.cs}};
  const paneP=o=>{const g=panePos(o,o.p.g),r=panePos(o,o.reg),ws=wG+wR||1;let x=(g[0]*wG+r[0]*wR)/ws,y=(g[1]*wG+r[1]*wR)/ws,z=(g[2]*wG+r[2]*wR)/ws;const ph=(o.jit[0]+.5)*9,amp=.05;x+=Math.cos(t*1.1+ph*1.7)*amp;y+=Math.sin(t*1.3+ph)*amp*1.4;const zc=z-cam,kk=F/(F+zc+1.2-W);return{x:CX+x*SC*kk,y:CY+y*SC*kk,k:kk,z:zc}};
  const pts=[];S4.forEach(o=>{const ai=asm(o);if(ai<=0)return;const c1=JN(o,M)?1:0,c0=JN(o,ST.prev??M)?1:0,on=c0+(c1-c0)*ee;const a=msPos(o);let d={x:a.x,y:a.y,z:a.z,s:a.cs*(.62+.22*on)*(1+.26*o.jit[0]*on)*a.k*(CW>CH?.72:1)/* joined faces vary a little in size (about ±13%) so the front layer has depth but still reads as equal */,fade:cl(ai*4)};
-  if(W>.001){const b=paneP(o);if(b.z<-1.05&&W>.5)return;const pf=cl((b.z+.9)/.45)*cl(1-(b.z-2.2*DZ)/DZ);d={x:a.x+(b.x-a.x)*W,y:a.y+(b.y-a.y)*W,z:a.z*(1-W)+b.z*W,s:d.s*(1-W)+Math.max(5,56*b.k*(.8+.3*on))*W,fade:d.fade*(1-W)+pf*W}}if(W>.001){/* faces step out of a soft oval around the text, no box: inside 1.3× the oval they are pushed into a ring just outside it */const LY=(window.VZ?VZ.labelY:560)-20,rx=Math.min(CW*.44,480),ry=CW>CH?170:210,dx=(d.x-CX)/rx,dy=(d.y-LY)/ry,rn=Math.hypot(dx,dy),K=1.7;if(rn<K){const nr=1+.7*Math.pow(rn/K,1.4),f=rn>1e-4?nr/rn:0,tx=rn>1e-4?CX+dx*f*rx:d.x,ty=rn>1e-4?LY+dy*f*ry:LY+ry*1.1;d.x+=(tx-d.x)*W;d.y+=(ty-d.y)*W}}if(d.fade<=0)return;pts.push({o,on,...d})});
+  if(W>.001){const b=paneP(o);if(b.z<-1.05&&W>.5)return;const pf=cl((b.z+.9)/.45)*cl(1-(b.z-2.2*DZ)/DZ);d={x:a.x+(b.x-a.x)*W,y:a.y+(b.y-a.y)*W,z:a.z*(1-W)+b.z*W,s:d.s*(1-W)+Math.max(5,56*b.k*(.8+.3*on))*W,fade:d.fade*(1-W)+pf*W}}if(d.fade<=0)return;pts.push({o,on,...d})});
  pts.sort((a,b)=>b.z-a.z).forEach(d=>{const s=Math.max(4,d.s),al=Math.max(.16,1-pull*.84*(1-d.on))*d.fade;X.globalAlpha=al;X.drawImage(faceOf(d.o.p),d.x-s/2,d.y-s/2,s,s);
   if(d.on>.5&&pull>.3){X.strokeStyle='#f00';X.lineWidth=Math.max(1.5,s*.07);X.beginPath();X.arc(d.x,d.y,s/2,0,TAU);X.stroke()}X.globalAlpha=1});
  // the centre coin turns like a side of your dot: the old milestone rolls away in its own direction (one of 11),
@@ -262,9 +264,9 @@ const SCp=620;function render4(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff'
   const cnt=S4.filter(o=>(n===12?o.p.g:o.reg)===kq),j=cnt.filter(o=>JN(o,M)).length,f2=`400 ${Math.round(26*kk)}px Anuphan,sans-serif`;X.font=f2;X.strokeText(`${j} จาก ${cnt.length} คนร่วมมูฟนี้`,CX,ly+46*kk);txt(`${j} จาก ${cnt.length} คนร่วมมูฟนี้`,CX,ly+46*kk,f2,'#f00','center');X.globalAlpha=1})};
  // the layer the camera is in gets a big fixed label under the milestone name, with its position in the stack
  const big=(names,w,n,kind)=>{if(w<.05)return;const fi=Math.max(0,Math.min(n-1,cam/DZ)),i=Math.round(fi),near=1-Math.min(1,Math.abs(fi-i)*2.2),cnt=S4.filter(o=>(n===12?o.p.g:o.reg)===i),j=cnt.filter(o=>JN(o,M)).length;
-  X.globalAlpha=w*(.25+.75*near);const y=window.VZ?VZ.labelY:560;X.font='700 30px Anuphan,sans-serif';X.textAlign='center';X.textBaseline='middle';X.strokeStyle='#fff';X.lineWidth=8;const tg=`${kind} ${i+1}/${n}`;X.strokeText(tg,CX,y-62);txt(tg,CX,y-62,'700 30px Anuphan,sans-serif','#999','center');
+  X.globalAlpha=Math.min(1,w*1.2);const y=window.VZ?VZ.labelY:560;X.font='700 30px Anuphan,sans-serif';X.textAlign='center';X.textBaseline='middle';X.strokeStyle='#fff';X.lineWidth=8;const tg=`${kind} ${i+1}/${n}`;X.strokeText(tg,CX,y-62);txt(tg,CX,y-62,'700 30px Anuphan,sans-serif','#999','center');
   /* a long name wraps downward, never up into the tag or the tabs */X.font='700 58px Anuphan,sans-serif';let nl=1,ln='';names[i].split(' ').forEach(w2=>{const tt=ln?ln+' '+w2:w2;if(X.measureText(tt).width>CW-140&&ln){nl++;ln=w2}else ln=tt});const yy=y+(nl-1)*32,ys0=y+70+(nl-1)*64;{/* the move being shown sits on top of the block */txt(MSN(M),CX,y-136,'700 40px Anuphan,sans-serif','#f00','center');txt(tg,CX,y-62,'700 30px Anuphan,sans-serif','#999','center');X.font='700 58px Anuphan,sans-serif'}wrapC4(names[i],CX,yy,CW-140,64,'700 58px Anuphan,sans-serif','#111');const sub=`${j} จาก ${cnt.length} คนร่วมมูฟนี้`,ys=y+70+(nl-1)*64;X.font='700 34px Anuphan,sans-serif';X.strokeText(sub,CX,ys);txt(sub,CX,ys,'700 34px Anuphan,sans-serif','#f00','center');X.globalAlpha=1};
- big(GR,wG,12,'Group');big(RG,wR,8,'Region');
+ HALO=7;big(GR,wG,12,'Group');big(RG,wR,8,'Region');HALO=0;
  head('แบบ 4 · ภาพรวมหน้าคน',t<2.4?'dot กลาง = ชื่อ milestone':ST.view==='ms'?'dot กลางหันตามแรงเดียวกับทั้งภาพ':ST.view==='grp'?'Group เรียงลึกเข้าไปในแกน z':'Region เรียงลึกเข้าไปในแกน z',t<2.4?'แล้วทุกคนปรากฏรอบๆ':ST.view==='ms'?'ทั้งภาพหมุนด้วยแรงเดียวกัน · Your dot อยู่ในกล่องข้าง หมุนพร้อมกัน':'กล้องเลื่อนทีละชั้นด้วย easing เดียวกับการหัน');
  // count of people who joined the side facing front
  if(intro>.05&&W<.6&&!(window.VZ&&!VZ.coin)){const ta=e<1?Math.abs(e-.5)*2:1,nmI=e<.5&&ST.prev!=null?ST.prev:M,jn=S4.filter(o=>JN(o,nmI)).length,y=CY+ds/2+40;X.globalAlpha=ta*intro*(1-W);X.font='700 36px Anuphan,sans-serif';X.textAlign='center';X.textBaseline='middle';X.strokeStyle='#fff';X.lineWidth=10;const cl2=nmI===ON?jn.toLocaleString()+' Big Moves Makers':jn+' คนร่วมมูฟนี้';X.strokeText(cl2,CX,y);txt(cl2,CX,y,'700 36px Anuphan,sans-serif','#f00','center');X.globalAlpha=1}
