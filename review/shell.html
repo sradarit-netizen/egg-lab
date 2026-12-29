@@ -32,6 +32,7 @@ html,body{margin:0;height:100%;background:#e9e9e9;font-family:Anuphan,sans-serif
 #fc .go{font:700 11px Anuphan,sans-serif;margin-top:5px;display:flex;justify-content:space-between}
 #fc .x{position:absolute;right:4px;top:2px;border:0;background:none;font:700 16px Anuphan,sans-serif;cursor:pointer;color:#111;line-height:1}
 #fc.ev{bottom:24px}#fc.ev canvas{width:calc(100% + 16px);height:80px;margin:-8px -8px 6px;border-radius:14px 14px 0 0;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+@keyframes fcp{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.18)}50%{box-shadow:0 0 0 6px rgba(255,0,0,.25),0 4px 12px rgba(0,0,0,.18)}}#fc.hint{animation:fcp 1.6s ease-in-out infinite}
 #fc.min{width:50px;height:50px;padding:0;border-radius:999px;overflow:hidden}
 #fc.min canvas{width:46px;height:46px;margin:0}#fc.min .tx,#fc.min .x{display:none}
 #yv{top:64px;bottom:0;display:none;text-align:center}
@@ -204,12 +205,14 @@ let S4=[],CLUMP=0;function build4(n){let q3=4242;const r3=()=>(q3=(q3*16807)%214
 window.set4=(n,c)=>{if(c!=null)CLUMP=c;if(n!=null&&n!==S4.length)build4(n);else for(const k in LAYC)delete LAYC[k]};
 build4(520);
 
-const MS4=3,J4=S4.filter(o=>o.p.ms.includes(MS4)).length;
+var ON=11,SIDE=m=>m===ON?0:m+1,JN=(o,m)=>m===ON||o.p.ms.includes(m),MSN=m=>m===ON?'Our Next Move':MS[m];
+const MS4=3,J4=S4.filter(o=>JN(o,MS4)).length;
 const DZ=1.5;
 // a pane deep in the scene: group k sits k panes away along z, so the camera flies through one group after another
 function panePos(o,k){return[o.b[0]*1.05,o.b[1]*1.05,k*DZ+o.jit[2]*.2]}
 // ---------- idea 4 state: tap a chip to force a milestone or a view; otherwise it plays by itself ----------
-const SEQ=[0,1,2,3,4,5,6,7,8,9,10],STEP=2.6,TT=1.15,INTRO=1.2;
+/* Our Next Move closes every loop: the coin turns back to its front, everyone joins, and the whole crowd forms the 45° arrow of the CI */
+const SEQ=[0,1,2,3,4,5,6,7,8,9,10,ON],STEP=2.6,TT=1.15,INTRO=1.2;
 const ALL=[0,1,2,3,4,5,6,7,8,9,10],REDF=(()=>{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.fillStyle='#f00';x.fillRect(0,0,8,8);return c})(),LBUF=document.createElement('canvas');
 const ST={cur:SEQ[0],ci:0,tc:0,view:'ms',pview:'ms',vt:-9,auto:true,last:0,TN:turner(),dotBuf:document.createElement('canvas')};
 window.ST=ST;
@@ -222,9 +225,9 @@ const SCp=620;function render4(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff'
  if(!MEO.p){MEO.p=P[ME];MEO.reg=1}
  if(t<ST.last-1){ST.cur=SEQ[0];ST.prev=SEQ[0];ST.ci=0;ST.tc=0;ST.view='ms';ST.pview='ms';ST.vt=-9;ST.TN=turner();window.onMs&&window.onMs(ST.cur);window.onView&&window.onView('ms')}ST.last=t;
  // idle loop: only steps through your dot's milestones
- if(ST.auto&&ST.view==='ms'&&t>INTRO&&t-Math.max(ST.tc,INTRO*.5)>=STEP){ST.ci=(SEQ.indexOf(ST.cur)+1)%SEQ.length;setMs(SEQ[ST.ci],t)}
+ if(ST.auto&&ST.view==='ms'&&t>INTRO&&t-Math.max(ST.tc,INTRO*.5)>=(ST.cur===ON?STEP*1.8:STEP)){ST.ci=(SEQ.indexOf(ST.cur)+1)%SEQ.length;setMs(SEQ[ST.ci],t)}
  const MV=.75,HD=.3,vw=sm((t-ST.vt)/1.5),wOf=v=>(ST.view===v?vw:0)+(ST.pview===v?1-vw:0),wG=wOf('grp'),wR=wOf('reg'),W=Math.max(wG,wR);
- const k=ST.cur+1,q=send(ST.TN,k,t,TT),R=v=>{const b=rotq(q,rotq(cj(G12.Q[0]),[v[0],v[1],-v[2]]));return[b[0],b[1],-b[2]]};
+ const k=SIDE(ST.cur),q=send(ST.TN,k,t,TT),R=v=>{const b=rotq(q,rotq(cj(G12.Q[0]),[v[0],v[1],-v[2]]));return[b[0],b[1],-b[2]]};
  const intro=sm((t-1.1)/1.2),merge=sm((t-1.0)/1.4),e=turnEase((t-ST.tc)/TT),pull=intro;
  const cam=ST.view==='grp'?stepper(t,ST.vt+.6,12,MV,HD)*vw:ST.view==='reg'?stepper(t,ST.vt+.6,8,MV,HD)*vw:(ST.pview==='grp'?11*DZ:ST.pview==='reg'?7*DZ:0)*(1-vw)*(ST.vt>0?1:0)-.3;
  const F=2.4,CX=CW/2,CY=window.VZ?VZ.cy:CW>CH?CH*.56:1150,SC=620,SQ=1,M=ST.cur;
@@ -232,7 +235,7 @@ const SCp=620;function render4(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff'
  // assembly: every face flies in from its own direction toward the middle, staggered, then settles
  const asm=o=>{const u=cl((t-.6-(o.jit[1]+.5)*.7)/1.3);return 1-Math.pow(1-u,3)};
  // packing follows the screen: people in the current milestone fill a safe oval around the coin, everyone else sits at the edges, faded
- const nPv=rotq(q,TWELVE[(ST.prev??M)+1].n),tl=spring((t-ST.tc)/TT)*.55*(1-W),dl=Math.hypot(nPv[0],nPv[1])||1,ax=[-nPv[1]/dl,nPv[0]/dl,0];
+ const nPv=rotq(q,TWELVE[SIDE(ST.prev??M)].n),tl=spring((t-ST.tc)/TT)*.55*(1-W),dl=Math.hypot(nPv[0],nPv[1])||1,ax=[-nPv[1]/dl,nPv[0]/dl,0];
  const tilt=p=>{if(tl<1e-4)return p;const c=Math.cos(tl),s2=Math.sin(tl),d=ax[0]*p[0]+ax[1]*p[1];const cr=[ax[1]*p[2],-ax[0]*p[2],ax[0]*p[1]-ax[1]*p[0]];return p.map((v,i)=>v*c+cr[i]*s2+ax[i]*d*(1-c))};
  // packing follows the screen rectangle: people in the milestone get their own slot on an even grid (no overlap),
  // everyone else waits just outside the rectangle, faded
@@ -241,8 +244,8 @@ const SCp=620;function render4(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff'
   const ph=(o.jit[0]+.5)*9;x+=Math.cos(t*1.1+ph*1.7)*5;y+=Math.sin(t*1.3+ph)*6;
   const BZ=1.1;let p=tilt([(x-CX)/SCp*f*(1+bk*BZ/(F+1.2)),(y-CY)/SCp*f*(1+bk*BZ/(F+1.2)),o.zz*.8*(1-bk*.6)+bk*BZ]);const kk=(F+1.2)/(F+1.2+p[2]);return{x:CX+p[0]*SCp*kk,y:CY+p[1]*SCp*kk,k:kk,z:p[2],cs:lay.cs}};
  const paneP=o=>{const g=panePos(o,o.p.g),r=panePos(o,o.reg),ws=wG+wR||1;let x=(g[0]*wG+r[0]*wR)/ws,y=(g[1]*wG+r[1]*wR)/ws,z=(g[2]*wG+r[2]*wR)/ws;const ph=(o.jit[0]+.5)*9,amp=.05;x+=Math.cos(t*1.1+ph*1.7)*amp;y+=Math.sin(t*1.3+ph)*amp*1.4;const zc=z-cam,kk=F/(F+zc+1.2-W);return{x:CX+x*SC*kk,y:CY+y*SC*kk,k:kk,z:zc}};
- const pts=[];S4.forEach(o=>{const ai=asm(o);if(ai<=0)return;const c1=o.p.ms.includes(M)?1:0,c0=o.p.ms.includes(ST.prev??M)?1:0,on=c0+(c1-c0)*ee;const a=msPos(o);let d={x:a.x,y:a.y,z:a.z,s:a.cs*(.62+.22*on)*(1+.26*o.jit[0]*on)*a.k*(CW>CH?.72:1)/* joined faces vary a little in size (about ±13%) so the front layer has depth but still reads as equal */,fade:cl(ai*4)};
-  if(W>.001){const b=paneP(o);if(b.z<-1.05&&W>.5)return;const pf=cl((b.z+.9)/.45)*cl(1-(b.z-2.2*DZ)/DZ);d={x:a.x+(b.x-a.x)*W,y:a.y+(b.y-a.y)*W,z:a.z*(1-W)+b.z*W,s:d.s*(1-W)+Math.max(5,56*b.k*(.8+.3*on))*W,fade:d.fade*(1-W)+pf*W}}if(d.fade<=0)return;pts.push({o,on,...d})});
+ const pts=[];S4.forEach(o=>{const ai=asm(o);if(ai<=0)return;const c1=JN(o,M)?1:0,c0=JN(o,ST.prev??M)?1:0,on=c0+(c1-c0)*ee;const a=msPos(o);let d={x:a.x,y:a.y,z:a.z,s:a.cs*(.62+.22*on)*(1+.26*o.jit[0]*on)*a.k*(CW>CH?.72:1)/* joined faces vary a little in size (about ±13%) so the front layer has depth but still reads as equal */,fade:cl(ai*4)};
+  if(W>.001){const b=paneP(o);if(b.z<-1.05&&W>.5)return;const pf=cl((b.z+.9)/.45)*cl(1-(b.z-2.2*DZ)/DZ);d={x:a.x+(b.x-a.x)*W,y:a.y+(b.y-a.y)*W,z:a.z*(1-W)+b.z*W,s:d.s*(1-W)+Math.max(5,56*b.k*(.8+.3*on))*W,fade:d.fade*(1-W)+pf*W}}if(W>.001){const LY=window.VZ?VZ.labelY:560,t0=LY-230,b0=LY+200,mid=(t0+b0)/2,ny=d.y<mid?d.y*t0/mid:b0+(d.y-mid)*(CH-b0)/(CH-mid);d.y+=(ny-d.y)*W}if(d.fade<=0)return;pts.push({o,on,...d})});
  pts.sort((a,b)=>b.z-a.z).forEach(d=>{const s=Math.max(4,d.s),al=Math.max(.16,1-pull*.84*(1-d.on))*d.fade;X.globalAlpha=al;X.drawImage(faceOf(d.o.p),d.x-s/2,d.y-s/2,s,s);
   if(d.on>.5&&pull>.3){X.strokeStyle='#f00';X.lineWidth=Math.max(1.5,s*.07);X.beginPath();X.arc(d.x,d.y,s/2,0,TAU);X.stroke()}X.globalAlpha=1});
  // the centre coin turns like a side of your dot: the old milestone rolls away in its own direction (one of 11),
@@ -251,22 +254,22 @@ const SCp=620;function render4(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff'
  if(dA>.02){const r0=ds/2,Rs=r0*1.05,first=ST.prev==null||ST.prev===M;
   // out: the old name blurs and is gone by the middle of the turn; in: the new one arrives blurred and is sharp exactly when it lands
   const OUT=.42,IN=.42,cue=first?[[M,1,0]]:(ee<OUT?[[ST.prev,1-sm((ee/OUT-.55)/.45),sm(ee/OUT)]]:ee<IN?[]:[[M,sm((ee-IN)/(1-IN)/.3),1-sm((ee-IN)/(1-IN))]]);
-  cue.forEach(([m,a,b])=>{if(a<=.01)return;const n=rotq(q,TWELVE[m+1].n),x=CX+n[0]*Rs,y=CY+n[1]*Rs,key='c'+m,pv=ST[key]||[x,y],L=Math.hypot(x-pv[0],y-pv[1])||1;ST[key]=[x,y];
+  cue.forEach(([m,a,b])=>{if(a<=.01)return;const n=rotq(q,TWELVE[SIDE(m)].n),x=CX+n[0]*Rs,y=CY+n[1]*Rs,key='c'+m,pv=ST[key]||[x,y],L=Math.hypot(x-pv[0],y-pv[1])||1;ST[key]=[x,y];
    const v=un([n[0],n[1],Math.max(.04,n[2])]),al=dA*a*cl(n[2]*4+.6),bl=Math.min(1,b*1.2+L/30);
    for(let g=4;g>=1;g--){if(bl<.05)break;const f=g/5*bl*2.4;coin(x-(x-pv[0])*f,y-(y-pv[1])*f,r0*(1+g*.01*bl),v,m,m,1,1,0,0,al*.14)}
    coin(x,y,r0,v,m,m,1,bl,(x-pv[0])/L,(y-pv[1])/L,al)})}
  const lab=(names,w,n)=>{if(w<.05)return;names.forEach((nm,kq)=>{const zc=kq*DZ-cam;if(zc<-.6||zc>1.2*DZ)return;const kk=F/(F+zc+1.2-w),al=w*cl((zc+.6)/.4)*cl(1-(zc-.4*DZ)/(.8*DZ));const f=`700 ${Math.round(40*kk)}px Anuphan,sans-serif`,ly=CY-.85*SC*kk*SQ-40*kk;X.globalAlpha=al;X.font=f;X.textAlign='center';X.textBaseline='middle';X.strokeStyle='#fff';X.lineWidth=10;X.strokeText(nm,CX,ly);txt(nm,CX,ly,f,'#111','center');
-  const cnt=S4.filter(o=>(n===12?o.p.g:o.reg)===kq),j=cnt.filter(o=>o.p.ms.includes(M)).length,f2=`400 ${Math.round(26*kk)}px Anuphan,sans-serif`;X.font=f2;X.strokeText(`${j} จาก ${cnt.length} คนร่วมมูฟนี้`,CX,ly+46*kk);txt(`${j} จาก ${cnt.length} คนร่วมมูฟนี้`,CX,ly+46*kk,f2,'#f00','center');X.globalAlpha=1})};
+  const cnt=S4.filter(o=>(n===12?o.p.g:o.reg)===kq),j=cnt.filter(o=>JN(o,M)).length,f2=`400 ${Math.round(26*kk)}px Anuphan,sans-serif`;X.font=f2;X.strokeText(`${j} จาก ${cnt.length} คนร่วมมูฟนี้`,CX,ly+46*kk);txt(`${j} จาก ${cnt.length} คนร่วมมูฟนี้`,CX,ly+46*kk,f2,'#f00','center');X.globalAlpha=1})};
  // the layer the camera is in gets a big fixed label under the milestone name, with its position in the stack
- const big=(names,w,n,kind)=>{if(w<.05)return;const fi=Math.max(0,Math.min(n-1,cam/DZ)),i=Math.round(fi),near=1-Math.min(1,Math.abs(fi-i)*2.2),cnt=S4.filter(o=>(n===12?o.p.g:o.reg)===i),j=cnt.filter(o=>o.p.ms.includes(M)).length;
+ const big=(names,w,n,kind)=>{if(w<.05)return;const fi=Math.max(0,Math.min(n-1,cam/DZ)),i=Math.round(fi),near=1-Math.min(1,Math.abs(fi-i)*2.2),cnt=S4.filter(o=>(n===12?o.p.g:o.reg)===i),j=cnt.filter(o=>JN(o,M)).length;
   X.globalAlpha=w*(.25+.75*near);const y=window.VZ?VZ.labelY:560;X.font='700 30px Anuphan,sans-serif';X.textAlign='center';X.textBaseline='middle';X.strokeStyle='#fff';X.lineWidth=8;const tg=`${kind} ${i+1}/${n}`;X.strokeText(tg,CX,y-62);txt(tg,CX,y-62,'700 30px Anuphan,sans-serif','#999','center');
-  /* a long name wraps downward, never up into the tag or the tabs */X.font='700 58px Anuphan,sans-serif';let nl=1,ln='';names[i].split(' ').forEach(w2=>{const tt=ln?ln+' '+w2:w2;if(X.measureText(tt).width>CW-140&&ln){nl++;ln=w2}else ln=tt});const yy=y+(nl-1)*32,ys0=y+70+(nl-1)*64;{/* white plate so faces never cross the label */const ga=X.globalAlpha;X.globalAlpha=Math.min(1,w*1.4)*.92;X.fillStyle='#fff';const pw=Math.min(CW-60,Math.max(X.measureText(names[i]).width/nl+120,520)),top=y-62-34,bot=ys0+34;X.beginPath();X.roundRect(CX-pw/2,top,pw,bot-top,40);X.fill();X.globalAlpha=ga;txt(tg,CX,y-62,'700 30px Anuphan,sans-serif','#999','center');X.font='700 58px Anuphan,sans-serif'}wrapC4(names[i],CX,yy,CW-140,64,'700 58px Anuphan,sans-serif','#111');const sub=`${j} จาก ${cnt.length} คนร่วมมูฟนี้`,ys=y+70+(nl-1)*64;X.font='700 34px Anuphan,sans-serif';X.strokeText(sub,CX,ys);txt(sub,CX,ys,'700 34px Anuphan,sans-serif','#f00','center');X.globalAlpha=1};
+  /* a long name wraps downward, never up into the tag or the tabs */X.font='700 58px Anuphan,sans-serif';let nl=1,ln='';names[i].split(' ').forEach(w2=>{const tt=ln?ln+' '+w2:w2;if(X.measureText(tt).width>CW-140&&ln){nl++;ln=w2}else ln=tt});const yy=y+(nl-1)*32,ys0=y+70+(nl-1)*64;{/* the move being shown sits on top of the block */txt(MSN(M),CX,y-136,'700 40px Anuphan,sans-serif','#f00','center');txt(tg,CX,y-62,'700 30px Anuphan,sans-serif','#999','center');X.font='700 58px Anuphan,sans-serif'}wrapC4(names[i],CX,yy,CW-140,64,'700 58px Anuphan,sans-serif','#111');const sub=`${j} จาก ${cnt.length} คนร่วมมูฟนี้`,ys=y+70+(nl-1)*64;X.font='700 34px Anuphan,sans-serif';X.strokeText(sub,CX,ys);txt(sub,CX,ys,'700 34px Anuphan,sans-serif','#f00','center');X.globalAlpha=1};
  big(GR,wG,12,'Group');big(RG,wR,8,'Region');
  head('แบบ 4 · ภาพรวมหน้าคน',t<2.4?'เหรียญกลาง = ชื่อมูฟ':ST.view==='ms'?'เหรียญกลางหันตามแรงเดียวกับทั้งภาพ':ST.view==='grp'?'Group เรียงลึกเข้าไปในแกน z':'Region เรียงลึกเข้าไปในแกน z',t<2.4?'แล้วทุกคนปรากฏรอบๆ':ST.view==='ms'?'ทั้งภาพหมุนด้วยแรงเดียวกัน · Your dot อยู่ในกล่องข้าง หมุนพร้อมกัน':'กล้องเลื่อนทีละชั้นด้วย easing เดียวกับการหัน');
  // count of people who joined the side facing front
- if(intro>.05&&W<.6&&!(window.VZ&&!VZ.coin)){const ta=e<1?Math.abs(e-.5)*2:1,nmI=e<.5&&ST.prev!=null?ST.prev:M,jn=S4.filter(o=>o.p.ms.includes(nmI)).length,y=CY+ds/2+40;X.globalAlpha=ta*intro*(1-W);X.font='700 36px Anuphan,sans-serif';X.textAlign='center';X.textBaseline='middle';X.strokeStyle='#fff';X.lineWidth=10;X.strokeText(jn+' คนร่วมมูฟนี้',CX,y);txt(jn+' คนร่วมมูฟนี้',CX,y,'700 36px Anuphan,sans-serif','#f00','center');X.globalAlpha=1}
+ if(intro>.05&&W<.6&&!(window.VZ&&!VZ.coin)){const ta=e<1?Math.abs(e-.5)*2:1,nmI=e<.5&&ST.prev!=null?ST.prev:M,jn=S4.filter(o=>JN(o,nmI)).length,y=CY+ds/2+40;X.globalAlpha=ta*intro*(1-W);X.font='700 36px Anuphan,sans-serif';X.textAlign='center';X.textBaseline='middle';X.strokeStyle='#fff';X.lineWidth=10;const cl2=nmI===ON?jn.toLocaleString()+' Big Moves Makers':jn+' คนร่วมมูฟนี้';X.strokeText(cl2,CX,y);txt(cl2,CX,y,'700 36px Anuphan,sans-serif','#f00','center');X.globalAlpha=1}
  // in group / region views the milestone name moves to the top
- if(W>.05&&!window.SHELL){X.globalAlpha=W;wrapC4(MS[M],CX,400,960,84,'700 76px Anuphan,sans-serif','#f00');X.globalAlpha=1}
+ if(W>.05&&!window.SHELL){X.globalAlpha=W;wrapC4(MSN(M),CX,400,960,84,'700 76px Anuphan,sans-serif','#f00');X.globalAlpha=1}
  if(!window.SHELL)txt('ข้อมูลสมมุติ · แสดง '+S4.length.toLocaleString()+' คน',CX,CH-30,'400 22px Anuphan,sans-serif','#999','center')}
 
 // face modes: drawn avatars, or real photos in black and white, red-tinted, or full colour
@@ -282,12 +285,15 @@ window.faceOf=faceOf;
 var LAYC={};
 function layout4(M){const VZ=window.VZ,key=M+'|'+CW+'|'+S4.length+'|'+CLUMP+'|'+(VZ?VZ.k:'');if(LAYC[key])return LAYC[key];
  const land=CW>CH;let x0=land?90:60,x1=CW-(land?90:60),y0=land?300:620,y1=CH-(land?70:110),cx=CW/2,cy=land?CH*.56:1150,rc=land?250:270;if(VZ){x0=VZ.x0;x1=CW-VZ.x0;y0=VZ.y0;y1=VZ.y1;cy=VZ.cy;rc=VZ.coin?VZ.rc:0}
- const J=S4.filter(o=>o.p.ms.includes(M)).sort((a,b)=>a.ang-b.ang),n=J.length;let q2=7+M*131;const rr=()=>(q2=(q2*16807)%2147483647)/2147483647;
+ const J=S4.filter(o=>JN(o,M)).sort((a,b)=>a.ang-b.ang),n=J.length;let q2=7+M*131;const rr=()=>(q2=(q2*16807)%2147483647)/2147483647;
  const free=(x,y)=>rc<=0||!(Math.hypot(x-cx,y-cy)<rc+20||(Math.abs(x-cx)<190&&y>cy&&y<cy+rc+70));
  // best-candidate sampling: each new point is the farthest of a few random tries, so the spread is even yet loose like a sky
+ // Our Next Move: everyone is packed inside a 45° arrow (up-right, like the CI), with depth as usual
+ const AR=M===ON,amx=(x0+x1)/2,amy=(y0+y1)/2,as=Math.min(x1-x0,y1-y0)*.66,inA=(x,y)=>{if(!AR)return true;const dx=x-amx,dy=y-amy,u=(dx-dy)*Math.SQRT1_2/as,v=Math.abs(dx+dy)*Math.SQRT1_2/as;return u>-1&&(u<.2?v<.3:u<1&&v<.62*(1-u)/.8)};
+ const CLp=AR?0:CLUMP;
  const K=7,CC=[...Array(K)].map(()=>[x0+rr()*(x1-x0),y0+rr()*(y1-y0),60+rr()*140]),gau=()=>Math.sqrt(-2*Math.log(1-rr()+1e-9))*Math.cos(TAU*rr());
- const tryN=Math.max(1,Math.round(10*(1-CLUMP*.9)));const S=[];let tries=0;while(S.length<n&&tries<n*60){let best=null,bd=-1;for(let c=0;c<tryN;c++){let x,y;if(rr()<CLUMP){const C=CC[Math.floor(rr()*K)];x=C[0]+gau()*C[2];y=C[1]+gau()*C[2]}else{x=x0+rr()*(x1-x0);y=y0+rr()*(y1-y0)}if(x<x0||x>x1||y<y0||y>y1){tries++;continue}tries++;if(!free(x,y))continue;let d=1e9;for(const p of S){const dd=(p[0]-x)**2+(p[1]-y)**2;if(dd<d)d=dd}if(d>bd){bd=d;best=[x,y]}}if(best)S.push(best)}
- const cs=Math.sqrt(((x1-x0)*(y1-y0)-Math.PI*rc*rc)/Math.max(1,n))*.95;
+ const tryN=Math.max(1,Math.round(10*(1-CLp*.9)));const S=[];let tries=0;while(S.length<n&&tries<n*(AR?200:60)){let best=null,bd=-1;for(let c=0;c<tryN;c++){let x,y;if(rr()<CLp){const C=CC[Math.floor(rr()*K)];x=C[0]+gau()*C[2];y=C[1]+gau()*C[2]}else{x=x0+rr()*(x1-x0);y=y0+rr()*(y1-y0)}if(x<x0||x>x1||y<y0||y>y1){tries++;continue}tries++;if(AR?(!inA(x,y)||(Math.abs(x-cx)<200&&Math.abs(y-(cy+rc+40))<36)):!free(x,y))continue;let d=1e9;for(const p of S){const dd=(p[0]-x)**2+(p[1]-y)**2;if(dd<d)d=dd}if(d>bd){bd=d;best=[x,y]}}if(best)S.push(best)}
+ const cs=Math.sqrt((AR?1.216*as*as:(x1-x0)*(y1-y0)-Math.PI*rc*rc)/Math.max(1,n))*.95;
  S.forEach(p=>p.a=Math.atan2(p[1]-cy,p[0]-cx));S.sort((a,b)=>a.a-b.a);
  // spread the people evenly over the slots in angle order
  const pos=new Map();J.forEach((o,i)=>{const p=S[Math.floor(i*S.length/n)];pos.set(o,[p[0],p[1],0])});
@@ -303,7 +309,7 @@ function coin(cx,cy,r,v,m0,m1,mix,blur,dx,dy,al){const phi=Math.atan2(v[1],v[0])
  X.globalAlpha=al;X.fillStyle='#b30000';X.beginPath();X.arc(-v[0]*r*.06,-v[1]*r*.06,r,0,TAU);X.fill();X.fillStyle='#f00';X.beginPath();X.arc(0,0,r,0,TAU);X.fill();
  X.beginPath();X.arc(0,0,r*.97,0,TAU);X.clip();
  // same line breaks as the sides of your dot: one word per line, hyphenated words split after the hyphen; shrink to fit
- const lines=m=>{const L=MS[m].replace('Omni-Channel','Omni- Channel').replace('-Obsessed','- Obsessed').split(' ');let f=Math.round(r*.27);X.font=`700 ${f}px Anuphan,sans-serif`;
+ const lines=m=>{const L=MSN(m).replace('Omni-Channel','Omni- Channel').replace('-Obsessed','- Obsessed').split(' ');let f=Math.round(r*(m===ON?.34:.27));X.font=`700 ${f}px Anuphan,sans-serif`;
   const mw=Math.max(...L.map(l=>X.measureText(l).width)),lim=r*1.5,lh=f*1.12,hlim=r*1.45;if(mw>lim)f=Math.floor(f*lim/mw);if(L.length*f*1.12>hlim)f=Math.floor(hlim/(L.length*1.12));return{L,f}};
  // blur: the name is also drawn small and scaled up, which smears it; the faster the lean, the more of that blurry copy shows
  const TB=coin.tb||(coin.tb=document.createElement('canvas'));
@@ -324,12 +330,12 @@ let STATE='home',TAB='ms',DET=null,YOURS=false;
 function fit(){const W=LAND?1280:360,H=LAND?720:780,k=Math.min((innerWidth-16)/W,(innerHeight-16)/H,LAND?1:1.6);ph.style.transform=`translate(-50%,-50%) scale(${k})`}
 if(LAND){ph.classList.add('land');setSize(1920,1080)}else setSize(1080,2340);addEventListener('resize',fit);fit();
 // where the sky may draw, per screen state (canvas px = css px * 3 on the phone, * 1.5 on landscape)
-function vz(){const s=LAND?1.5:3;if(LAND)return STATE==='det'?{x0:900,y0:120,y1:1040,cy:600,coin:false,rc:0,labelY:140,k:'Ld'}:{x0:60,y0:150,y1:1040,cy:560,coin:true,rc:200,labelY:300,k:'Lh'};
- return STATE==='det'?{x0:50,y0:900,y1:2050,cy:1450,coin:false,rc:0,labelY:820,k:'d'}:{x0:50,y0:440,y1:1800,cy:1080,coin:true,rc:230,labelY:500,k:'h'}}
+function vz(){const s=LAND?1.5:3;if(LAND)return STATE==='det'?{x0:900,y0:120,y1:1040,cy:600,coin:false,rc:0,labelY:140,k:'Ld'}:{x0:60,y0:150,y1:1040,cy:560,coin:true,rc:200,labelY:560,k:'Lh'};
+ return STATE==='det'?{x0:50,y0:900,y1:2050,cy:1450,coin:false,rc:0,labelY:820,k:'d'}:{x0:50,y0:440,y1:1800,cy:1080,coin:true,rc:230,labelY:1180,k:'h'}}
 function counts(){const c=MS.map((_,m)=>S4.filter(o=>o.p.ms.includes(m)).length);return c}
 function rows(){const c=counts(),ord=c.map((v,m)=>[v,m]).sort((a,b)=>b[0]-a[0]);$('rows').innerHTML=ord.map(([v,m],i)=>`<div class="row ${DET===m?'on':''}" data-m="${m}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t">${MS[m]}</span><span class="c">${v.toLocaleString()}</span><span class="g">›</span></div>`).join('');NOWM=-2}
 function show(){window.VZ=vz();$('tabs').style.display=STATE==='home'&&!YOURS?'flex':'none';$('det').style.display=STATE==='det'&&!YOURS?'block':'none';$('more').style.display=STATE==='det'&&!YOURS?'block':'none';
- $('sheet').style.display=STATE==='home'&&!YOURS?'block':'none';$('yv').style.display=YOURS?'block':'none';
+ $('sheet').style.display=STATE==='home'&&!YOURS&&TAB==='ms'?'block':'none';$('yv').style.display=YOURS?'block':'none';
  [...$('tabs').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.v===TAB));
  $('fc').classList.toggle('ev',YOURS);$('fck').textContent=YOURS?'OUR BIG MOVE':'YOUR BIG MOVE';$('fcn').textContent=YOURS?S4.length.toLocaleString()+' Big Moves Makers':ME_ATTR.name;$('fca').textContent=YOURS?S4.length.toLocaleString()+' Big Moves Makers':ME_ATTR.grp+' · '+ME_ATTR.reg;$('fcg').textContent=YOURS?'ดูทั้งหมด':'ดู Your Big Move';
  if(STATE==='det'){const c=counts()[DET];$('bc').innerHTML=`${TAB==='ms'?'ทั้งหมด':TAB==='grp'?'Group':'Region'} › <b>${MS[DET]}</b>`;$('dt').textContent=MS[DET];$('dd').textContent=DESC[DET]||'';$('dn').textContent=c.toLocaleString();$('more').textContent=`+${Math.max(0,c-60).toLocaleString()} คน · ไม่แสดงชื่อ`}
@@ -345,7 +351,7 @@ $('sh').onclick=()=>{$('sheet').classList.toggle('open');$('shh').textContent=$(
 $('bc').onclick=home;
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.v;setView(TAB,now());ST.auto=TAB==='ms';show()};
 $('fcx').onclick=e=>{e.stopPropagation();$('fc').classList.add('min')};
-$('fc').onclick=()=>{const f=$('fc');if(f.classList.contains('min')){f.classList.remove('min');return}YOURS=!YOURS;show()};
+$('fc').onclick=()=>{const f=$('fc');if(f.classList.contains('min')){f.classList.remove('min');return}/* Your Big Move is the real Y5 screen: open it in the review page */try{if(parent!==window&&parent.document.getElementById('mBody')){parent.open('Y5');return}}catch(e){}if(!YOURS){location.href='index.html#Y5';return}YOURS=false;show()};
 // time
 let t0=performance.now(),paused=false,tp=0;const now=()=>paused?tp:(performance.now()-t0)/1000;
 window.shellCtl={pause:p=>{if(p&&!paused){tp=now();paused=true}else if(!p&&paused){t0=performance.now()-tp*1000;paused=false}},auto:a=>{ST.auto=a},
@@ -363,7 +369,7 @@ function frame(){const t=now();render(t);
  requestAnimationFrame(frame)}
 function go(s){YOURS=false;TAB='ms';$('sheet').classList.remove('open');$('fc').classList.remove('min');
  if(s==='e1'){home()}else if(s==='e2'){TAB='grp';home();setView('grp',now());ST.auto=false}else if(s==='e3'){home();$('sheet').classList.add('open');$('shh').textContent='แตะเพื่อย่อ'}
- else if(s==='e4'){openDet(3)}else if(s==='e5'){YOURS=true;home()}else{home()}show()}
+ else if(s==='e4'){openDet(3)}else if(s==='e5'){home();$('fc').classList.add('hint')}else{home()}show()}
 if(window.PHOTOS)addPhotos(PHOTOS);
 document.fonts.ready.then(()=>{/* designer pick by default */set4(+(q.get('n')||1500),+(q.get('c')??.8));setFace(q.get('f')||'col');go(START);requestAnimationFrame(frame)});
 </script></body></html>
