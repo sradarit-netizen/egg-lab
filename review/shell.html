@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;background:#e9e9e9;font-family:Anuphan,sans-serif
 #det h1{font:italic 700 24px Inter,sans-serif;color:#f00;margin:8px 0 6px;text-transform:uppercase;line-height:1.1}
 #det p{font:400 16px Anuphan,sans-serif;color:#333;margin:0 0 10px;line-height:1.4}
 #det .cnt{display:flex;align-items:baseline;gap:8px}#det .cnt b{font:italic 700 32px Inter,sans-serif}#det .cnt span{font:400 14px Anuphan,sans-serif;color:#333}
-#more{bottom:96px;text-align:center;font:400 12px Anuphan,sans-serif;color:#666;display:none}
+#more{bottom:96px;text-align:center;font:400 12px Anuphan,sans-serif;color:#666;display:none}#ph.land #more{left:24px;right:auto;top:200px;bottom:auto;text-align:left}
 #sheet{bottom:0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.12);padding:24px 24px 24px;transition:height .45s cubic-bezier(.3,.8,.2,1);height:150px;overflow:hidden}
 #sheet.open{height:690px}#sheet.open~#fc{display:none}
 #sheet:before{content:'';position:absolute;z-index:3;left:50%;top:12px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#ddd}#sheet h3{position:relative;z-index:2;background:#fff;box-shadow:0 10px 0 #fff,0 -26px 0 #fff;padding-bottom:4px;font:600 18px Anuphan,sans-serif;margin:0 0 8px;cursor:pointer;display:flex;justify-content:space-between}#sheet h3 small{font:400 12px Anuphan,sans-serif;color:#999}
@@ -286,7 +286,7 @@ window.faceOf=faceOf;
 // screen-rectangle layout for one milestone: an even grid of slots inside the rectangle, outside the coin
 var LAYC={};
 function layout4(M){const VZ=window.VZ,key=M+'|'+CW+'|'+S4.length+'|'+CLUMP+'|'+(VZ?VZ.k:'');if(LAYC[key])return LAYC[key];
- const land=CW>CH;let x0=land?90:60,x1=CW-(land?90:60),y0=land?300:620,y1=CH-(land?70:110),cx=CW/2,cy=land?CH*.56:1150,rc=land?250:270;if(VZ){x0=VZ.x0;x1=CW-VZ.x0;y0=VZ.y0;y1=VZ.y1;cy=VZ.cy;rc=VZ.coin?VZ.rc:0}
+ const land=CW>CH;let x0=land?90:60,x1=CW-(land?90:60),y0=land?300:620,y1=CH-(land?70:110),cx=CW/2,cy=land?CH*.56:1150,rc=land?250:270;if(VZ){x0=VZ.x0;x1=VZ.x1||CW-VZ.x0;y0=VZ.y0;y1=VZ.y1;cy=VZ.cy;rc=VZ.coin?VZ.rc:0}
  const J=S4.filter(o=>JN(o,M)).sort((a,b)=>a.ang-b.ang),n=J.length;let q2=7+M*131;const rr=()=>(q2=(q2*16807)%2147483647)/2147483647;
  const free=(x,y)=>rc<=0||!(Math.hypot(x-cx,y-cy)<rc+20||(Math.abs(x-cx)<190&&y>cy&&y<cy+rc+70));
  // best-candidate sampling: each new point is the farthest of a few random tries, so the spread is even yet loose like a sky
@@ -332,7 +332,7 @@ let STATE='home',TAB='ms',DET=null,YOURS=false;
 function fit(){const W=LAND?1280:360,H=LAND?720:780,k=Math.min((innerWidth-16)/W,(innerHeight-16)/H,LAND?1:1.6);ph.style.transform=`translate(-50%,-50%) scale(${k})`}
 if(LAND){ph.classList.add('land');setSize(1920,1080)}else setSize(1080,2340);addEventListener('resize',fit);fit();
 // where the sky may draw, per screen state (canvas px = css px * 3 on the phone, * 1.5 on landscape)
-function vz(){const s=LAND?1.5:3;if(LAND)return STATE==='det'?{x0:900,y0:120,y1:1040,cy:600,coin:false,rc:0,labelY:140,k:'Ld'}:{x0:60,y0:150,y1:1040,cy:560,coin:true,rc:200,labelY:560,k:'Lh'};
+function vz(){const s=LAND?1.5:3;if(LAND)return STATE==='det'?{x0:1000,x1:1860,y0:110,y1:1050,cy:600,coin:false,rc:0,labelY:140,k:'Ld'}:{x0:60,y0:150,y1:1040,cy:560,coin:true,rc:200,labelY:560,k:'Lh'};
  return STATE==='det'?{x0:50,y0:900,y1:2050,cy:1450,coin:false,rc:0,labelY:820,k:'d'}:{x0:50,y0:440,y1:1800,cy:1080,coin:true,rc:230,labelY:1180,k:'h'}}
 function counts(){const c=MS.map((_,m)=>S4.filter(o=>o.p.ms.includes(m)).length);return c}
 function rows(){const c=counts(),ord=c.map((v,m)=>[v,m]).sort((a,b)=>b[0]-a[0]);$('rows').innerHTML=ord.map(([v,m],i)=>`<div class="row ${DET===m?'on':''}" data-m="${m}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t">${MS[m]}</span><span class="c">${v.toLocaleString()}</span><span class="g">›</span></div>`).join('');NOWM=-2}
