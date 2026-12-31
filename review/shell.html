@@ -55,7 +55,7 @@ body{margin:0;background:#fff}</style></head><body>
  <div class="ui" id="yv"><div class="ttl">YOUR BIG MOVE</div></div>
  <div class="ui" id="sheet"><h3 id="sh">มูฟที่มีคนร่วมสร้างมากที่สุด <small id="shh">แตะเพื่อดูทั้งหมด</small></h3><div id="rows"></div></div>
  <div id="fc"><button class="x" id="fcx" aria-label="ย่อการ์ด">–</button><canvas id="fcv" width="300" height="300"></canvas>
-  <div class="tx"><div class="k" id="fck">YOUR BIG MOVE</div><div class="nm" id="fcn">ชื่อเล่น ชื่อจริง</div><div class="at" id="fca">Network · สำนักงานใหญ่</div><div class="go"><span id="fcg">ดู Your Big Move</span><span>›</span></div></div></div>
+  <div class="tx"><div class="k" id="fck">YOUR BIG MOVE</div><div class="nm" id="fcn">ชื่อเล่น ชื่อจริง</div><div class="at" id="fca">Network · สำนักงานใหญ่ (Headquarters)</div><div class="go"><span id="fcg">ดู Your Big Move</span><span>›</span></div></div></div>
 </div></div>
 
 <script>
@@ -196,7 +196,7 @@ function render3(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff';X.fillRect(0,
  txt('ข้อมูลสมมุติ',540,1890,'400 22px Anuphan,sans-serif','#999','center')}
 
 // ---------- idea 4: a constellation of faces in depth around the milestone name ----------
-const RG=['สำนักงานใหญ่','BMA-East','BMA-West','East','Central-West','North','North East','South'];
+const /* names follow the True copy sheet (region.opt.01–08, TH column) */RG=['สำนักงานใหญ่ (Headquarters)','BMA-EAST','BMA-WEST','EAST','Central-WEST','North','North East','South'];
 // the crowd for idea 4; rebuilt when the people count changes
 let S4=[],CLUMP=0;function build4(n){let q3=4242;const r3=()=>(q3=(q3*16807)%2147483647)/2147483647;S4=[];
  for(let i=0;i<n;i++){const base=P[i%P.length],c=Math.max(1,Math.min(11,Math.round(1+(-Math.log(1-r3()))*2.4))),ms=i<P.length?base.ms:[...Array(11).keys()].sort(()=>r3()-.5).slice(0,c).sort((a,b)=>a-b);
