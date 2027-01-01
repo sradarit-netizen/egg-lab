@@ -218,8 +218,8 @@ const SEQ=[0,1,2,3,4,5,6,7,8,9,10,ON],STEP=2.6,TT=1.15,INTRO=1.2;
 const ALL=[0,1,2,3,4,5,6,7,8,9,10],REDF=(()=>{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.fillStyle='#f00';x.fillRect(0,0,8,8);return c})(),LBUF=document.createElement('canvas');
 const ST={cur:SEQ[0],ci:0,tc:0,view:'ms',pview:'ms',vt:-9,auto:true,last:0,TN:turner(),dotBuf:document.createElement('canvas')};
 window.ST=ST;
-function setMs(m,t){if(m===ST.cur)return;ST.prev=ST.cur;ST.cur=m;ST.tc=t;window.onMs&&window.onMs(m)}
-function setView(v,t){if(v===ST.view)return;ST.pview=ST.view;ST.view=v;ST.vt=t;window.onView&&window.onView(v)}
+function setMs(m,t){if(m===ST.cur)return;ST.prev=ST.cur;ST.cur=m;ST.tc=t;if(ST.view!=='ms'){ST.camFrom=ST.camNow||0;ST.cft=t;ST.lt=t+.9}window.onMs&&window.onMs(m)}
+function setView(v,t){if(v===ST.view)return;ST.pview=ST.view;ST.view=v;ST.vt=t;ST.lt=t+.6;ST.camFrom=null;window.onView&&window.onView(v)}
 function stepper(t,t0,n,mv,hd){const L=mv+hd,u=(t-t0)/L;if(u<=0)return 0;const i=Math.floor(u),f=(u-i)*L;return Math.min(n-1,i+turnEase(f/mv))*DZ}
 const cj=q=>[q[0],-q[1],-q[2],-q[3]];
 const MEO={p:null,b:[0,.05,-.35],reg:0,jit:[0,0,0]};
@@ -228,10 +228,12 @@ const SCp=620;function render4(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff'
  if(t<ST.last-1){ST.cur=SEQ[0];ST.prev=SEQ[0];ST.ci=0;ST.tc=0;ST.view='ms';ST.pview='ms';ST.vt=-9;ST.TN=turner();window.onMs&&window.onMs(ST.cur);window.onView&&window.onView('ms')}ST.last=t;
  // idle loop: only steps through your dot's milestones
  if(ST.auto&&ST.view==='ms'&&t>INTRO&&t-Math.max(ST.tc,INTRO*.5)>=(ST.cur===ON?STEP*1.8:STEP)){ST.ci=(SEQ.indexOf(ST.cur)+1)%SEQ.length;setMs(SEQ[ST.ci],t)}
+ if(ST.auto&&ST.view!=='ms'&&t>INTRO&&t-(ST.lt??ST.vt+.6)>=(ST.view==='grp'?12:8)*1.05+1.2)setMs(ST.cur===ON?0:(ST.cur+1)%11,t);
  const MV=.75,HD=.3,vw=sm((t-ST.vt)/1.5),wOf=v=>(ST.view===v?vw:0)+(ST.pview===v?1-vw:0),wG=wOf('grp'),wR=wOf('reg'),W=Math.max(wG,wR);
  const k=SIDE(ST.cur),q=send(ST.TN,k,t,TT),R=v=>{const b=rotq(q,rotq(cj(G12.Q[0]),[v[0],v[1],-v[2]]));return[b[0],b[1],-b[2]]};
  const intro=sm((t-1.1)/1.2),merge=sm((t-1.0)/1.4),e=turnEase((t-ST.tc)/TT),pull=intro;
- const cam=ST.view==='grp'?stepper(t,ST.vt+.6,12,MV,HD)*vw:ST.view==='reg'?stepper(t,ST.vt+.6,8,MV,HD)*vw:(ST.pview==='grp'?11*DZ:ST.pview==='reg'?7*DZ:0)*(1-vw)*(ST.vt>0?1:0)-.3;
+ let cb=ST.view==='grp'?stepper(t,ST.lt??ST.vt+.6,12,MV,HD):ST.view==='reg'?stepper(t,ST.lt??ST.vt+.6,8,MV,HD):0;if(ST.camFrom!=null){const u=turnEase(Math.min(1,(t-ST.cft)/.9));cb=ST.camFrom+(cb-ST.camFrom)*u;if(u>=1)ST.camFrom=null}ST.camNow=cb;
+ const cam=ST.view!=='ms'?cb*vw:(ST.pview==='grp'?11*DZ:ST.pview==='reg'?7*DZ:0)*(1-vw)*(ST.vt>0?1:0)-.3;
  const F=2.4,CX=CW/2,CY=window.VZ?VZ.cy:CW>CH?CH*.56:1150,SC=620,SQ=1,M=ST.cur;
  // every star floats a little, a bit more while flying through groups and regions
  // assembly: every face flies in from its own direction toward the middle, staggered, then settles
@@ -337,7 +339,7 @@ function vz(){const s=LAND?1.5:3;if(LAND)return STATE==='det'?{x0:1000,x1:1860,y
 function counts(){const c=MS.map((_,m)=>S4.filter(o=>o.p.ms.includes(m)).length);return c}
 function rows(){const c=counts(),ord=c.map((v,m)=>[v,m]).sort((a,b)=>b[0]-a[0]);$('rows').innerHTML=ord.map(([v,m],i)=>`<div class="row ${DET===m?'on':''}" data-m="${m}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t">${MS[m]}</span><span class="c">${v.toLocaleString()}</span><span class="g">›</span></div>`).join('');NOWM=-2}
 function show(){window.VZ=vz();$('tabs').style.display=STATE==='home'&&!YOURS?'flex':'none';$('det').style.display=STATE==='det'&&!YOURS?'block':'none';$('more').style.display=STATE==='det'&&!YOURS?'block':'none';
- $('sheet').style.display=STATE==='home'&&!YOURS&&TAB==='ms'?'block':'none';$('yv').style.display=YOURS?'block':'none';
+ $('sheet').style.display=STATE==='home'&&!YOURS?'block':'none';$('yv').style.display=YOURS?'block':'none';
  [...$('tabs').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.v===TAB));
  $('fc').classList.toggle('ev',YOURS);$('fck').textContent=YOURS?'OUR BIG MOVE':'YOUR BIG MOVE';$('fcn').textContent=YOURS?S4.length.toLocaleString()+' Big Moves Makers':ME_ATTR.name;$('fca').textContent=YOURS?S4.length.toLocaleString()+' Big Moves Makers':ME_ATTR.grp+' · '+ME_ATTR.reg;$('fcg').textContent=YOURS?'ดูทั้งหมด':'ดู Your Big Move';
  if(STATE==='det'){const c=counts()[DET];$('bc').innerHTML=`${TAB==='ms'?'ทั้งหมด':TAB==='grp'?'Group':'Region'} › <b>${MS[DET]}</b>`;$('dt').textContent=MS[DET];$('dd').textContent=DESC[DET]||'';$('dn').textContent=c.toLocaleString();$('more').textContent=`+${Math.max(0,c-60).toLocaleString()} คน · ไม่แสดงชื่อ`}
@@ -345,10 +347,10 @@ function show(){window.VZ=vz();$('tabs').style.display=STATE==='home'&&!YOURS?'f
  $('fc').style.display=YOURS||(STATE==='home'&&TAB==='ms')?'':'none';
  rows();window.onShell&&window.onShell({STATE,TAB,DET,YOURS})}
 function openDet(m){STATE='det';DET=m;ST.auto=false;setView('ms',now());ST.vt=-1e9;/* snap: no fly-through from the Group/Region layers */setMs(m,now());$('sheet').classList.remove('open');show()}
-function home(){STATE='home';DET=null;ST.auto=TAB==='ms';show()}
+function home(){STATE='home';DET=null;ST.auto=true;show()}
 // the ranking follows the sky: the row of the move on screen lights up, and the closed sheet slides so that row is in view
-let NOWM=-1;(function hl(){requestAnimationFrame(hl);const m=STATE==='home'&&!YOURS&&TAB==='ms'?ST.cur:-1;if(m===NOWM)return;NOWM=m;const R=[...$('rows').children];R.forEach(r=>r.classList.toggle('now',+r.dataset.m===m));const r=R.find(r=>+r.dataset.m===m),i=r?R.indexOf(r):0;$('rows').style.transform=i>0&&r?`translateY(${-(r.offsetTop-R[0].offsetTop)}px)`:'none'})();
-$('rows').onclick=e=>{const r=e.target.closest('.row');if(r)openDet(+r.dataset.m)};
+let NOWM=-1;(function hl(){requestAnimationFrame(hl);const m=STATE==='home'&&!YOURS?ST.cur:-1;if(m===NOWM)return;NOWM=m;const R=[...$('rows').children];R.forEach(r=>r.classList.toggle('now',+r.dataset.m===m));const r=R.find(r=>+r.dataset.m===m),i=r?R.indexOf(r):0;$('rows').style.transform=i>0&&r?`translateY(${-(r.offsetTop-R[0].offsetTop)}px)`:'none'})();
+$('rows').onclick=e=>{const r=e.target.closest('.row');if(!r)return;/* Group / Region: a row changes the milestone, the layer loop starts again from layer 1 */if(TAB!=='ms'){setMs(+r.dataset.m,now());$('sheet').classList.remove('open');return}openDet(+r.dataset.m)};
 $('sh').onclick=()=>{$('sheet').classList.toggle('open');$('shh').textContent=$('sheet').classList.contains('open')?'แตะเพื่อย่อ':'แตะเพื่อดูทั้งหมด'};
 $('bc').onclick=home;
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.v;setView(TAB,now());ST.auto=TAB==='ms';show()};
@@ -370,7 +372,7 @@ function frame(){const t=now();render(t);
  else if(window.Q4){if(fcv.height!==300)fcv.height=300;body(fcv,window.Q4,t,P[ME].ms,{W:300,res:260,eyeK:3.1,faceZ:.9,face:faceOf(P[ME]),ghost:0,sway:.5})}
  requestAnimationFrame(frame)}
 function go(s){YOURS=false;TAB='ms';$('sheet').classList.remove('open');$('fc').classList.remove('min');
- if(s==='e1'){home()}else if(s==='e2'){TAB='grp';home();setView('grp',now());ST.auto=false}else if(s==='e3'){home();$('sheet').classList.add('open');$('shh').textContent='แตะเพื่อย่อ'}
+ if(s==='e1'){home()}else if(s==='e2'){TAB='grp';home();setView('grp',now())}else if(s==='e3'){home();$('sheet').classList.add('open');$('shh').textContent='แตะเพื่อย่อ'}
  else if(s==='e4'){openDet(3)}else if(s==='e5'){home();$('fc').classList.add('hint')}else{home()}show()}
 if(window.PHOTOS)addPhotos(PHOTOS);
 document.fonts.ready.then(()=>{/* designer pick by default */set4(+(q.get('n')||1500),+(q.get('c')??.8));setFace(q.get('f')||'col');go(START);requestAnimationFrame(frame)});
