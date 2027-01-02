@@ -136,6 +136,7 @@ return{make,PICK,GL,RL,face:()=>AVC,logo:LOGO,G,EASE:{turnEase,arrive,easeOutBac
 // ?scenes=you,build,yours,join,moves,cta picks and orders scenes · ?t=12 freezes one moment · ?mock=0 hides the mock label
 // copy is Shin's, as checked by the client (Figma, Draft 1 · 01 Landing, Milestone, Mobile). Milestone names and lines: same sheet.
 const SCENES=[
+ {id:'intro',s:5.2},
  {id:'you',  s:2.4},
  {id:'build',s:11.2, title:'เลือกมูฟนี้...ที่มีฉันร่วมสร้าง', ms:[0,3,6]},
  {id:'yours',s:4.6, title:'ทุกสิ่งที่คุณทำ...สร้างแรงกระเพื่อม'},
@@ -274,7 +275,11 @@ function frame(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff';X.fillRect(0,0,
   X.save();X.globalAlpha=go;X.setLineDash([9,7]);X.strokeStyle='#f00';X.lineWidth=4+2*(.5+.5*Math.sin(t*5.2));X.beginPath();X.arc(ME.x,ME.y,YS/2-2,0,TAU2);X.stroke();X.setLineDash([]);X.fillStyle='#f00';X.font='700 38px Anuphan';X.textAlign='center';X.textBaseline='middle';X.fillText('?',ME.x,ME.y+2);X.restore();
   X.setTransform(1,0,0,1,0,0);say(fitL([{t:S.big,s:88,c:'#f00'},{t:S.url,s:56}],1300),W*.36,H*.52,sm((lt-.9)/.4)*(1-sm((lt-(S.s-.35))/.35)),'center');pulse=.5+.5*Math.sin(t*6)}
  X.setTransform(1,0,0,1,0,0);qr(pulse);
- if(TL.complete)X.drawImage(TL,48,44,150,68);{const kw=420,kh=kw*169/683,ky=84;X.fillStyle='#000';X.font='600 34px Anuphan';X.textAlign='left';X.textBaseline='alphabetic';X.fillText('เพราะคุณคือ',W-48-kw+6,ky-10);if(KV.complete)X.drawImage(KV,W-48-kw,ky,kw,kh)}
+ {// step 0: true comes in small, grows big in the centre, then goes to its corner; then เพราะคุณคือ + KV does the same to the right
+ const IN=SEQ.find(x=>x.id==='intro'),it=IN?t-IN.t0:99,lerp2=(a,b,u)=>a+(b-a)*u;
+ {const gr=arrive(cl(it/.8)),mv=io(cl((it-1.5)/.9)),bw=620,w=lerp2(bw*(.25+.75*gr),150,mv),h=w*68/150,cx=lerp2(W/2,48+75,mv),cy=lerp2(H/2,44+34,mv);X.globalAlpha=cl(it/.3);if(TL.complete)X.drawImage(TL,cx-w/2,cy-h/2,w,h);X.globalAlpha=1}
+ {const a=cl((it-2.3)/.3),gr=arrive(cl((it-2.3)/.8)),mv=io(cl((it-3.9)/.9)),kw=lerp2(1000*(.4+.6*gr),420,mv),f=kw/420,kh=kw*169/683,bx=lerp2(W/2-kw/2,W-48-420,mv),by=lerp2(H/2-kh/2+20*f,84,mv);
+  if(a>0){X.globalAlpha=a;X.fillStyle='#000';X.font=`600 ${Math.round(34*f)}px Anuphan`;X.textAlign='left';X.textBaseline='alphabetic';X.fillText('เพราะคุณคือ',bx+6*f,by-10*f);if(KV.complete)X.drawImage(KV,bx,by,kw,kh);X.globalAlpha=1}}}
  if(Q.get('mock')!=='0'){X.fillStyle='#999';X.font='400 20px Anuphan';X.textAlign='right';X.fillText('QR จำลอง · หน้าคนสมมติ',QR.x+QR.w,QR.y-18)}
  if(Q.has('tc'))document.getElementById('tc').textContent=S.id+' · '+t.toFixed(1)+' / '+LOOP.toFixed(1)+' s'}
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}addEventListener('resize',fit);fit();
