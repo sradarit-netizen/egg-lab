@@ -138,7 +138,7 @@ return{make,PICK,GL,RL,face:()=>AVC,logo:LOGO,G,EASE:{turnEase,arrive,easeOutBac
 const SCENES=[
  {id:'intro',s:5.2},
  {id:'you',  s:2.4},
- {id:'build',s:9.6, title:'เลือกมูฟนี้...ที่มีฉันร่วมสร้าง', ms:[0,1,2,3,4,5,6,7,8,9,10]},
+ {id:'build',s:7.2, title:'เลือกมูฟนี้...ที่มีฉันร่วมสร้าง', ms:[0,1,2,3,4,5,6,7,8,9,10]},
  {id:'yours',s:4.6, title:'ทุกสิ่งที่คุณทำ...สร้างแรงกระเพื่อม'},
  {id:'join', s:3.6, title:'ทุกความสำเร็จที่ทรู...', big:'มีคุณเป็นส่วนหนึ่งในนั้น'},
  {id:'moves',s:18.7, title:'ดูภาพรวมทั้งองค์กร', ms:[0,1,2,3,4,5,6,7,8,9,10]},
@@ -253,10 +253,10 @@ function frame(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff';X.fillRect(0,0,
  const TX=1000,TW=860,TY=H*.42,has=[];let k=0,fly=0,pulse=.15*Math.sin(t*2);
  if(S.id==='you'){const g=arrive(cl(lt/.9));X.save();X.translate(Y0.x,Y0.y);X.scale(.6+.4*g,.6+.4*g);X.translate(-Y0.x,-Y0.y);X.globalAlpha=cl(lt/.4);youDot(t,Y0.s,Y0.x,Y0.y,0,[],0);X.restore();
   }
- else if(S.id==='build'){const P5=P6.PICK,ms=S.ms,sp=1+P5.act*(ms.length-1)/10,hd=P5.hold/sp,dur=P5.turn/sp,per=(P5.hold+P5.turn)/sp,FLYd=P5.turn*P5.flyK,I=hd+FLYd+hd;ms.forEach(m=>has.push(m));let fl=0;
-  if(lt<I){const TT=(lt-hd)/FLYd;fl=[];ms.forEach((m,j)=>{const st=j*P5.stag/Math.max(1,ms.length-1);fl[m+1]=lt<hd?1:1-arrive(cl((TT-st)/(1-P5.stag)))});k=0}
-  else{const qp=.52,n=Math.floor((lt-I)/qp),i=Math.min(n,ms.length+1)%(ms.length+1);k=i?ms[i-1]+1:0}
-  youDot(t,Y0.s,Y0.x,Y0.y,k,has,fl,lt<I?dur:.42);say([{t:S.title,s:54}],W/2,112,fade(.35),'center')}
+ else if(S.id==='build'){const ms=S.ms,hd=.5,gap=.45,fd=.7;ms.forEach(m=>has.push(m));
+  // Y5 assembly, one side at a time: each milestone's side flies in from its own direction, name on it, until all 11 are on. No spin after.
+  const fl=[];ms.forEach((m,j)=>{fl[m+1]=1-arrive(cl((lt-hd-j*gap)/fd))});
+  youDot(t,Y0.s,Y0.x,Y0.y,0,has,fl,1.15);say([{t:S.title,s:54}],W/2,112,fade(.35),'center')}
  else if(S.id==='yours'){YOU.ms.forEach(m=>has.push(m));crowd(t,{from:null,to:null,u:1});youDot(t,Y0.s,Y0.x,Y0.y,0,has,0);namesAt(lt,.3,S.s-1.2);say([{t:'ทุกสิ่งที่คุณทำ...สร้างแรงกระเพื่อม',s:54}],W/2,112,fade(.35),'center')}
  else if(S.id==='join'){YOU.ms.forEach(m=>has.push(m));const mv0=(SCENES.find(x=>x.id==='moves')||{ms:[0]}).ms[0];crowd(t,{from:null,to:null,u:1});
   // in the centre, your dot turns to the first milestone with the same rotation as the coin, and becomes the coin
