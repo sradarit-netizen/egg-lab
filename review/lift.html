@@ -139,8 +139,8 @@ const SCENES=[
  {id:'intro',s:5.2},
  {id:'you',  s:2.4},
  {id:'build',s:7.2, title:'เลือกมูฟนี้...ที่มีฉันร่วมสร้าง', ms:[0,1,2,3,4,5,6,7,8,9,10]},
- {id:'yours',s:4.6, title:'ทุกสิ่งที่คุณทำ...สร้างแรงกระเพื่อม'},
- {id:'join', s:3.6, title:'ทุกความสำเร็จที่ทรู...', big:'มีคุณเป็นส่วนหนึ่งในนั้น'},
+ {id:'yours',s:4.6, title:'ทุกความสำเร็จที่ทรู...มีคุณเป็นส่วนหนึ่งในนั้น'},
+ {id:'join', s:3.6, title:'ทุกสิ่งที่คุณทำ...', big:'สร้างแรงกระเพื่อม'},
  {id:'moves',s:18.7, title:'ดูภาพรวมทั้งองค์กร', ms:[0,1,2,3,4,5,6,7,8,9,10]},
  {id:'next', s:4.68},
  {id:'cta',  s:8.0, big:'ร่วมสร้าง Big Move ของคุณ', url:'bigmoves.true.th'}];
@@ -264,7 +264,7 @@ function frame(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff';X.fillRect(0,0,
   // Y5 assembly, one side at a time: each milestone's side flies in from its own direction, name on it, until all 11 are on. No spin after.
   const fl=[];ms.forEach((m,j)=>{fl[m+1]=1-arrive(cl((lt-hd-j*gap)/fd))});
   bigDot(t,has,fl);say([{t:S.title,s:54}],W/2,112,fade(.35),'center')}
- else if(S.id==='yours'){YOU.ms.forEach(m=>has.push(m));crowd(t,{from:null,to:null,u:1});namesAt(lt,.3,S.s-1.2);youDot(t,Y0.s,Y0.x,Y0.y,0,has,0);say([{t:'ทุกสิ่งที่คุณทำ...สร้างแรงกระเพื่อม',s:54}],W/2,112,fade(.35),'center')}
+ else if(S.id==='yours'){YOU.ms.forEach(m=>has.push(m));crowd(t,{from:null,to:null,u:1});namesAt(lt,.3,S.s-1.2);youDot(t,Y0.s,Y0.x,Y0.y,0,has,0);say([{t:'ทุกความสำเร็จที่ทรู...มีคุณเป็นส่วนหนึ่งในนั้น',s:44}],W*.47,112,fade(.35),'center')}
  else if(S.id==='join'){YOU.ms.forEach(m=>has.push(m));const mv0=(SCENES.find(x=>x.id==='moves')||{ms:[0]}).ms[0];crowd(t,{from:null,to:null,u:1});
   // in the centre, your dot turns to the first milestone with the same rotation as the coin, and becomes the coin
   const q=cq(t,mv0),mx=sm((lt-.75)/.5),g=io(cl((lt-1.2)/1.6)),x=Y0.x+(ME.x-Y0.x)*g,y=Y0.y+(ME.y-Y0.y)*g,s2=Y0.s+(YS-Y0.s)*g;
