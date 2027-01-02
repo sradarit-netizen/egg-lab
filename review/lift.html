@@ -176,7 +176,7 @@ const POOL=(()=>{const out=[];let q=99;const r=()=>(q=(q*16807)%2147483647)/2147
 // with a red ring and about ±13% size; everyone else waits small and faint on the back layer. Moves use turnEase.
 const QR={w:222,h:262},QRP=24,QRS=174,_q=(QR.x=1920-48-222,QR.y=1080-44-262),LOGO={x:0,y:0,w:240,h:140},KVR={x:W-560,y:0,w:560,h:210},LABEL={x:W/2,y:H/2,rx:330,ry:390},CR=240,N=420;
 const ME={x:1420,y:330};
-const free=(x,y,r,lab)=>!(x>QR.x-30-r&&y>QR.y-30-r)&&!(x<LOGO.w+r&&y<LOGO.h+r)&&!(x>KVR.x-r&&y<KVR.h+r)&&x>r&&x<W-r&&y>r&&y<H-r&&!(lab&&((x-LABEL.x)/(LABEL.rx+r))**2+((y-LABEL.y)/(LABEL.ry+r))**2<1)&&!(lab&&Math.abs(x-LABEL.x)<400+r&&Math.abs(y-(LABEL.y+CR+52))<28+r);
+const free=(x,y,r,lab)=>!(x>QR.x-30-r&&y>QR.y-30-r)&&!(x<LOGO.w+r&&y<LOGO.h+r)&&!(x>KVR.x-r&&y<KVR.h+r)&&x>r&&x<W-r&&y>r&&y<H-r&&!(lab&&((x-LABEL.x)/(LABEL.rx+r))**2+((y-LABEL.y)/(LABEL.ry+r))**2<1)&&!(lab&&Math.abs(x-LABEL.x)<560+r&&Math.abs(y-(LABEL.y+CR+52))<30+r);
 function bestCand(n,r,seed,lab,pre=[]){let q=seed;const rr_=()=>(q=(q*16807)%2147483647)/2147483647,pts=[...pre],out=[];for(let i=0;i<n;i++){let best=null,bd=-1;for(let k=0;k<30;k++){const x=rr_()*W,y=rr_()*H;if(!free(x,y,r,lab))continue;let d=1e9;for(const p of pts)d=Math.min(d,Math.hypot(p.x-x,p.y-y));if(d>bd){bd=d;best={x,y}}}best=best||{x:rr_()*W,y:rr_()*H};pts.push(best);out.push(best)}return out}
 const P=[];for(let i=0;i<N;i++){const k=1+Math.floor(-Math.log(1-rnd())*1.6),ms=[...Array(11).keys()].sort(()=>rnd()-.5).slice(0,Math.min(6,k)),a=rnd()*TAU2;P.push({ms,face:POOL[Math.floor(rnd()*320)],a,jit:rnd()*2-1,del:rnd()*.9})}
 const BACK=bestCand(N,14,11,false,[ME,{x:ME.x+40,y:ME.y},{x:ME.x-40,y:ME.y},{x:ME.x,y:ME.y+40},{x:ME.x,y:ME.y-40}]);P.forEach((p,i)=>{p.back=BACK[i];p.from={x:p.back.x+Math.cos(p.a)*1400,y:p.back.y+Math.sin(p.a)*1400}});
@@ -250,6 +250,10 @@ function namesAt(lt,OUT,IN){const L=nameLayout(),{easeOutBack,easeIn}=P6.EASE;X.
 function youTag(a=1){if(a<=0)return;const tx='Your Big Move';X.save();X.globalAlpha=a;X.font='700 30px Anuphan';const w=X.measureText(tx).width+40,h=54,x=ME.x-w/2,y=ME.y+YS/2+16;
  X.shadowColor='rgba(0,0,0,.18)';X.shadowBlur=12;X.shadowOffsetY=4;X.fillStyle='#fff';rr(x,y,w,h,16);X.fill();X.shadowColor='transparent';X.fillStyle='#000';X.textAlign='center';X.textBaseline='middle';X.fillText(tx,ME.x,y+h/2+1);X.restore()}
 const cq=(t,M)=>send(CT,SIDE(M),t,1.15);
+// Our Big Move badge: same shape as the Your Big Move tag, red with white text; the line sits beside it
+function ourRow(label,ba,line,la){const y=LABEL.y+CR+52,h=54;X.save();X.font='700 30px Anuphan';const bw=X.measureText(label).width+40;X.font='700 38px Anuphan';const tw=line?X.measureText(line).width:0,gap=line?20:0,x0=LABEL.x-(bw+gap+tw)/2;
+ if(ba>0){X.globalAlpha=ba;X.shadowColor='rgba(0,0,0,.18)';X.shadowBlur=12;X.shadowOffsetY=4;X.fillStyle='#f00';rr(x0,y-h/2,bw,h,16);X.fill();X.shadowColor='transparent';X.fillStyle='#fff';X.font='700 30px Anuphan';X.textAlign='center';X.textBaseline='middle';X.fillText(label,x0+bw/2,y+1)}
+ X.restore();if(line&&la>0)say([{t:line,s:38}],x0+bw+gap,y,la,'left')}
 {const J=SEQ.find(x=>x.id==='join'),Mv=SEQ.find(x=>x.id==='moves'),a0=J?J.t0-.5:0,b0=Mv?Mv.t0:a0+2,b1=Mv?Mv.t0+Mv.s*.92:b0+6;let q=5;const r=()=>(q=(q*16807)%2147483647)/2147483647;
  P.forEach((p,i)=>{p.burst=i<100;p.arr=i<100?a0+p.del*.5:b0+Math.pow((i-100)/(P.length-100),.8)*(b1-b0)+r()*.4})}
 function frame(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff';X.fillRect(0,0,W,H);const S=sceneAt(t),u=(t-S.t0)/S.s,lt=t-S.t0,fade=(a,b=.4)=>sm(lt/a)*(1-sm((lt-(S.s-b))/b));
@@ -271,10 +275,10 @@ function frame(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff';X.fillRect(0,0,
  else if(S.id==='moves'){YOU.ms.forEach(m=>has.push(m));const n=S.ms.length,per=S.s/n,i=Math.min(n-1,Math.floor(lt/per)),li=lt-i*per,M=S.ms[i],prev=i?S.ms[i-1]:null;
   crowd(t,{from:prev,to:M,u:li/1.15});youDot(t,YS,ME.x,ME.y,0,has,0,1.15,cq(t,M));X.strokeStyle='#f00';X.lineWidth=5;X.beginPath();X.arc(ME.x,ME.y,YS/2,0,TAU2);X.stroke();youTag();
   // E family: the title is the centre coin itself, nothing else on screen
-  const gin=1,gout=1;X.save();X.translate(LABEL.x,LABEL.y);X.scale(gin,gin);X.translate(-LABEL.x,-LABEL.y);coinE(t,S.t0+i*per,prev,M,gout);X.restore();const sub=sm((li-.75)/.3)*(1-sm((li-(per-.2))/.2));say([{t:'Milestone '+(i+1)+' จาก '+n+' · คุณร่วมสร้างมูฟนี้ไหม?',s:38}],LABEL.x,LABEL.y+CR+52,sub,'center')}
+  const gin=1,gout=1;X.save();X.translate(LABEL.x,LABEL.y);X.scale(gin,gin);X.translate(-LABEL.x,-LABEL.y);coinE(t,S.t0+i*per,prev,M,gout);X.restore();const sub=sm((li-.75)/.3)*(1-sm((li-(per-.2))/.2));ourRow('Our Big Move',i?1:sm(li/.5),'Milestone '+(i+1)+' จาก '+n+' · คุณร่วมสร้างมูฟนี้ไหม?',sub)}
  else if(S.id==='next'){YOU.ms.forEach(m=>has.push(m));const mv=SCENES.find(x=>x.id==='moves'),last=mv?mv.ms.slice(-1)[0]:0;
   crowd(t,{from:last,to:ON,u:lt/1.15});youDot(t,YS,ME.x,ME.y,0,has,0,1.15,cq(t,ON));X.strokeStyle='#f00';X.lineWidth=5;X.beginPath();X.arc(ME.x,ME.y,YS/2,0,TAU2);X.stroke();youTag(1-sm((lt-(S.s-.45))/.45));
-  const go=1-sm((lt-(S.s-.45))/.45);coinE(t,S.t0,last,ON,go)}
+  const go=1-sm((lt-(S.s-.45))/.45);coinE(t,S.t0,last,ON,go);ourRow('Our Next Move',go,null,0)}
  else if(S.id==='cta'){const f=io(cl(lt/1.4))*(1-io((lt-(S.s-1))/1)),Z=1+1.2*f,tx=ME.x+(W*.78-ME.x)*f,ty=ME.y+(H*.36-ME.y)*f;X.setTransform(Z,0,0,Z,tx-Z*ME.x,ty-Z*ME.y);
   const last=SEQ.some(x=>x.id==='next')?ON:(SCENES.find(x=>x.id==='moves')||{ms:[null]}).ms.slice(-1)[0];crowd(t,{from:last,to:null,u:lt/1.15,dim:.4*f});const go=sm((lt-.3)/.6);if(go<1){X.globalAlpha=1-go;youDot(t,YS,ME.x,ME.y,0,[],0,1.15,cq(t,ON));X.globalAlpha=1}
   X.save();X.globalAlpha=go;X.setLineDash([9,7]);X.strokeStyle='#f00';X.lineWidth=4+2*(.5+.5*Math.sin(t*5.2));X.beginPath();X.arc(ME.x,ME.y,YS/2-2,0,TAU2);X.stroke();X.setLineDash([]);X.fillStyle='#f00';X.font='700 38px Anuphan';X.textAlign='center';X.textBaseline='middle';X.fillText('?',ME.x,ME.y+2);X.restore();
