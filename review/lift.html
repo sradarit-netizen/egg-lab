@@ -157,7 +157,7 @@ function wrapT(str,font,w){X.font=font;const parts=SEG?[...SEG.segment(str)].map
 const fitL=(lines,w)=>lines.flatMap(l=>wrapT(l.t,`${l.w||700} ${l.s}px ${l.f||'Anuphan'}`,w).map(t=>({...l,t})));
 // you: the real Your Big Move dot (engine.js body, same geometry as Y)
 const YOU={tn:turner(G),buf:document.createElement('canvas'),face:FACES[2],ms:(SCENES.find(s=>s.id==='build')||{ms:[0,3,6]}).ms};
-const Y0={x:W/2,y:H*.53,s:780}; // where the big dot sits in the Y scenes
+const Y0={x:W/2,y:H/2,s:780}; // where the big dot sits in the Y scenes
 // crowd: made-up, drawn avatars only (no real photos)
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 const POOL=(()=>{const out=[];let q=99;const r=()=>(q=(q*16807)%2147483647)/2147483647,pk=a=>a[Math.floor(r()*a.length)];
@@ -173,7 +173,7 @@ const POOL=(()=>{const out=[];let q=99;const r=()=>(q=(q*16807)%2147483647)/2147
   out.push(c)}return out})();
 // crowd, E family rules (E1/E2): whoever joined the milestone on screen comes to the front layer, spread over the frame
 // with a red ring and about ±13% size; everyone else waits small and faint on the back layer. Moves use turnEase.
-const QR={x:1566,y:676,w:306,h:356},LOGO={x:0,y:0,w:240,h:140},KVR={x:W-560,y:0,w:560,h:190},LABEL={x:W/2,y:H/2,rx:300,ry:300},CR=240,N=420;
+const QR={w:222,h:262},QRP=24,QRS=174,_q=(QR.x=1920-48-222,QR.y=1080-44-262),LOGO={x:0,y:0,w:240,h:140},KVR={x:W-560,y:0,w:560,h:190},LABEL={x:W/2,y:H/2,rx:300,ry:300},CR=240,N=420;
 const ME={x:1420,y:330};
 const free=(x,y,r,lab)=>!(x>QR.x-30-r&&y>QR.y-30-r)&&!(x<LOGO.w+r&&y<LOGO.h+r)&&!(x>KVR.x-r&&y<KVR.h+r)&&x>r&&x<W-r&&y>r&&y<H-r&&!(lab&&((x-LABEL.x)/(LABEL.rx+r))**2+((y-LABEL.y)/(LABEL.ry+r))**2<1);
 function bestCand(n,r,seed,lab,pre=[]){let q=seed;const rr_=()=>(q=(q*16807)%2147483647)/2147483647,pts=[...pre],out=[];for(let i=0;i<n;i++){let best=null,bd=-1;for(let k=0;k<30;k++){const x=rr_()*W,y=rr_()*H;if(!free(x,y,r,lab))continue;let d=1e9;for(const p of pts)d=Math.min(d,Math.hypot(p.x-x,p.y-y));if(d>bd){bd=d;best={x,y}}}best=best||{x:rr_()*W,y:rr_()*H};pts.push(best);out.push(best)}return out}
@@ -218,9 +218,9 @@ const QM=(()=>{let s=3;const r=()=>(s=(s*48271)%2147483647)/2147483647,n=29,m=[]
  const fd=(a,b)=>{for(let i=-1;i<8;i++)for(let j=-1;j<8;j++){const y=a+i,x=b+j;if(y<0||x<0||y>=n||x>=n)continue;const e=Math.max(Math.abs(i-3),Math.abs(j-3));m[y][x]=e!==4&&e!==2}};fd(0,0);fd(0,n-7);fd(n-7,0);return m})();
 function rr(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.arcTo(x+w,y+h,x,y+h,r);X.arcTo(x,y+h,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath()}
 function qr(pulse){const{x,y,w,h}=QR,p=1+.035*pulse;X.save();X.translate(x+w/2,y+h/2);X.scale(p,p);X.translate(-(x+w/2),-(y+h/2));
- X.fillStyle='#fff';X.strokeStyle='#000';X.lineWidth=6;rr(x,y,w,h,22);X.fill();X.stroke();
- const n=29,sz=250,u=sz/n,ox=x+28,oy=y+28;X.fillStyle='#000';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(QM[i][j])X.fillRect(ox+j*u,oy+i*u,u+.5,u+.5);
- X.fillStyle='#000';X.font='600 30px Anuphan';X.textAlign='center';X.textBaseline='alphabetic';X.fillText('bigmoves.true.th',x+w/2,y+h-28);X.restore()}
+ X.fillStyle='#fff';X.strokeStyle='#000';X.lineWidth=4;rr(x,y,w,h,18);X.fill();X.stroke();
+ const n=29,sz=QRS,u=sz/n,ox=x+QRP,oy=y+QRP;X.fillStyle='#000';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(QM[i][j])X.fillRect(ox+j*u,oy+i*u,u+.5,u+.5);
+ X.fillStyle='#000';X.font='600 22px Anuphan';X.textAlign='center';X.textBaseline='alphabetic';X.fillText('bigmoves.true.th',x+w/2,y+h-QRP+2);X.restore()}
 // words: thick white outline drawn as rings of fills (no strokeText on Thai, Safari)
 function say(lines,cx,cy,a,align='left'){if(a<=0)return;X.save();X.globalAlpha=a;X.textAlign=align;X.textBaseline='middle';let y=cy-lines.reduce((s,l)=>s+l.s*1.22,0)/2;
  for(const l of lines){y+=l.s*.61;X.font=`${l.w||700} ${l.s}px ${l.f||'Anuphan'}`;X.fillStyle='#fff';for(let i=0;i<16;i++){const g=i/16*TAU2,d=l.s*.16;X.fillText(l.t,cx+Math.cos(g)*d,y+Math.sin(g)*d)}X.fillStyle=l.c||'#000';X.fillText(l.t,cx,y);y+=l.s*.61}X.restore()}
@@ -255,10 +255,13 @@ function frame(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff';X.fillRect(0,0,
   else{const n=Math.floor((lt-I)/per),i=n%(ms.length+1);k=i?ms[i-1]+1:0}
   youDot(t,Y0.s,Y0.x,Y0.y,k,has,fl,dur);say([{t:S.title,s:54}],W/2,112,fade(.35),'center')}
  else if(S.id==='yours'){YOU.ms.forEach(m=>has.push(m));crowd(t,{from:null,to:null,u:1});youDot(t,Y0.s,Y0.x,Y0.y,0,has,0);namesAt(lt,.3,S.s-1.2);say([{t:'ทุกสิ่งที่คุณทำ...สร้างแรงกระเพื่อม',s:54}],W/2,112,fade(.35),'center')}
- else if(S.id==='join'){YOU.ms.forEach(m=>has.push(m));const g=io(cl((lt-.2)/2.2));const mv0=(SCENES.find(x=>x.id==='moves')||{ms:[0]}).ms[0];crowd(t,{from:null,to:null,u:1});const cg=arrive(cl((lt-1.5)/.9));if(lt>=1.5){X.save();X.translate(LABEL.x,LABEL.y);X.scale(cg,cg);X.translate(-LABEL.x,-LABEL.y);coinE(t,S.t0+1.5,null,mv0,cl(cg*2));X.restore()}
-  const x=Y0.x+(ME.x-Y0.x)*g,y=Y0.y+(ME.y-Y0.y)*g,s=Y0.s+(YS-Y0.s)*g;youDot(t,s,x,y,0,has,0,1.15,lt>1.5?cq(t,mv0):null);
+ else if(S.id==='join'){YOU.ms.forEach(m=>has.push(m));const mv0=(SCENES.find(x=>x.id==='moves')||{ms:[0]}).ms[0];crowd(t,{from:null,to:null,u:1});
+  // in the centre, your dot turns to the first milestone with the same rotation as the coin, and becomes the coin
+  const q=cq(t,mv0),mx=sm((lt-.75)/.5),g=io(cl((lt-1.2)/1.6)),x=Y0.x+(ME.x-Y0.x)*g,y=Y0.y+(ME.y-Y0.y)*g,s2=Y0.s+(YS-Y0.s)*g;
+  coinE(t,S.t0,null,mv0,mx);
+  youDot(t,s2,x,y,0,has,0,1.15,q);
   if(g>.9){X.globalAlpha=sm((g-.9)*10);X.strokeStyle='#f00';X.lineWidth=5;X.beginPath();X.arc(ME.x,ME.y,YS/2,0,TAU2);X.stroke();X.globalAlpha=1;youTag(sm((g-.9)*10))}
-  say([{t:S.title,s:72},{t:S.big,s:104,c:'#f00'}],W/2,H*.88,sm((lt-1.2)/.5)*(1-sm((lt-(S.s-.35))/.35)),'center')}
+  say([{t:S.title,s:72},{t:S.big,s:104,c:'#f00'}],W/2,H*.88,sm((lt-1.4)/.5)*(1-sm((lt-(S.s-.35))/.35)),'center')}
  else if(S.id==='moves'){YOU.ms.forEach(m=>has.push(m));const n=S.ms.length,per=S.s/n,i=Math.min(n-1,Math.floor(lt/per)),li=lt-i*per,M=S.ms[i],prev=i?S.ms[i-1]:null;
   crowd(t,{from:prev,to:M,u:li/1.15});youDot(t,YS,ME.x,ME.y,0,has,0,1.15,cq(t,M));X.strokeStyle='#f00';X.lineWidth=5;X.beginPath();X.arc(ME.x,ME.y,YS/2,0,TAU2);X.stroke();youTag();
   // E family: the title is the centre coin itself, nothing else on screen
