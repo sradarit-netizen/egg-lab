@@ -137,10 +137,11 @@ return{make,PICK,GL,RL,face:()=>AVC,logo:LOGO,G,EASE:{turnEase,arrive,easeOutBac
 // copy is Shin's, as checked by the client (Figma, Draft 1 · 01 Landing, Milestone, Mobile). Milestone names and lines: same sheet.
 const SCENES=[
  {id:'you',  s:2.4, title:'เพราะคุณคือ', kv:true},
- {id:'build',s:7.2, title:'เลือกมูฟนี้...ที่มีฉันร่วมสร้าง', ms:[0,3,6]},
- {id:'yours',s:2.0, title:'ทุกสิ่งที่คุณทำ...สร้างแรงกระเพื่อม'},
+ {id:'build',s:11.2, title:'เลือกมูฟนี้...ที่มีฉันร่วมสร้าง', ms:[0,3,6]},
+ {id:'yours',s:4.6, title:'ทุกสิ่งที่คุณทำ...สร้างแรงกระเพื่อม'},
  {id:'join', s:3.6, title:'ทุกความสำเร็จที่ทรู...', big:'มีคุณเป็นส่วนหนึ่งในนั้น'},
- {id:'moves',s:7.8, title:'ดูภาพรวมทั้งองค์กร', ms:[0,3,6]},
+ {id:'moves',s:18.7, title:'ดูภาพรวมทั้งองค์กร', ms:[0,1,2,3,4,5,6,7,8,9,10]},
+ {id:'next', s:4.68},
  {id:'cta',  s:5.0, big:'ร่วมสร้าง Big Move ของคุณ', url:'bigmoves.true.th'}];
 const W=1920,H=1080,TAU2=Math.PI*2,cv=document.getElementById('c'),X=cv.getContext('2d'),Q=new URLSearchParams(location.search);
 const MSD=["ส่งมอบประสบการณ์เน็ตเวิร์กที่ดีที่สุดในไทย รับรองโดย Opensignal", "ขับเคลื่อนธุรกิจสู่การเติบโต รายได้จากการให้บริการเติบโต 4 ไตรมาสต่อเนื่อง", "พลิกฟื้นธุรกิจสู่การทำกำไร 7 ไตรมาส และจ่ายเงินปันผลระหว่างกาล 5 ไตรมาสต่อเนื่อง", "เปลี่ยนผ่านทรูให้ก้าวสู่การเป็น AI-First Organization ผ่านการวางรากฐาน พลิกกระบวนการทำงาน (Domain Reinvention) พัฒนา Use Cases หรือพัฒนาทักษะด้าน AI", "เข้าใจลูกค้าลึกซึ้ง...ถึงระดับพื้นที่ย่อย ด้วย 6,600 Nano-Clusters ทั่วไทย ดูแลโดย 1,100 Mini-CEOs", "เติมเต็มความสุขทุกครัวเรือน ด้วยผลิตภัณฑ์และบริการที่เหนือกว่า (Beyond Mobile Connectivity) และโซลูชันเพื่อการใช้ชีวิตอัจฉริยะ (Home Automation Solutions)", "ร่วมสร้างวัฒนธรรมที่มีลูกค้าเป็นศูนย์กลาง ผ่านการมีส่วนร่วมใน True Customer Day", "เชื่อมทุกช่องทาง สร้างประสบการณ์ไร้รอยต่อ ด้วย Omni-Channel Experience ดันยอดผู้ใช้งานแอปรายเดือนเพิ่มขึ้น 24% และธุรกรรมผ่านแอปเพิ่มขึ้น 33%", "สร้างนิยามใหม่ของวัฒนธรรมองค์กร เปลี่ยนวิธีคิด วิธีทำงาน และวิธีสร้างความสำเร็จร่วมกัน", "ฝ่าวิกฤติน้ำท่วมครั้งใหญ่ และยังให้บริการลูกค้าได้ต่อเนื่องไปด้วยกัน", "เปลี่ยนความมุ่งมั่นด้านความยั่งยืนให้เป็นผลลัพธ์ที่จับต้องได้ และได้รับการยอมรับตามมาตรฐานความยั่งยืนระดับโลก"];
@@ -156,7 +157,7 @@ function wrapT(str,font,w){X.font=font;const parts=SEG?[...SEG.segment(str)].map
 const fitL=(lines,w)=>lines.flatMap(l=>wrapT(l.t,`${l.w||700} ${l.s}px ${l.f||'Anuphan'}`,w).map(t=>({...l,t})));
 // you: the real Your Big Move dot (engine.js body, same geometry as Y)
 const YOU={tn:turner(G),buf:document.createElement('canvas'),face:FACES[2],ms:(SCENES.find(s=>s.id==='build')||{ms:[0,3,6]}).ms};
-const Y0={x:640,y:520,s:600}; // where the big dot sits in the Y scenes
+const Y0={x:W/2,y:H*.53,s:780}; // where the big dot sits in the Y scenes
 // crowd: made-up, drawn avatars only (no real photos)
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 const POOL=(()=>{const out=[];let q=99;const r=()=>(q=(q*16807)%2147483647)/2147483647,pk=a=>a[Math.floor(r()*a.length)];
@@ -172,24 +173,45 @@ const POOL=(()=>{const out=[];let q=99;const r=()=>(q=(q*16807)%2147483647)/2147
   out.push(c)}return out})();
 // crowd, E family rules (E1/E2): whoever joined the milestone on screen comes to the front layer, spread over the frame
 // with a red ring and about ±13% size; everyone else waits small and faint on the back layer. Moves use turnEase.
-const QR={x:1566,y:676,w:306,h:356},LOGO={x:0,y:0,w:240,h:140},LABEL={x:W*.45,y:H*.52,rx:300,ry:300},CR=230,N=420;
-const ME={x:1380,y:250};
-const free=(x,y,r,lab)=>!(x>QR.x-30-r&&y>QR.y-30-r)&&!(x<LOGO.w+r&&y<LOGO.h+r)&&x>r&&x<W-r&&y>r&&y<H-r&&!(lab&&((x-LABEL.x)/(LABEL.rx+r))**2+((y-LABEL.y)/(LABEL.ry+r))**2<1);
+const QR={x:1566,y:676,w:306,h:356},LOGO={x:0,y:0,w:240,h:140},KVR={x:W-560,y:0,w:560,h:190},LABEL={x:W/2,y:H/2,rx:300,ry:300},CR=240,N=420;
+const ME={x:1420,y:330};
+const free=(x,y,r,lab)=>!(x>QR.x-30-r&&y>QR.y-30-r)&&!(x<LOGO.w+r&&y<LOGO.h+r)&&!(x>KVR.x-r&&y<KVR.h+r)&&x>r&&x<W-r&&y>r&&y<H-r&&!(lab&&((x-LABEL.x)/(LABEL.rx+r))**2+((y-LABEL.y)/(LABEL.ry+r))**2<1);
 function bestCand(n,r,seed,lab,pre=[]){let q=seed;const rr_=()=>(q=(q*16807)%2147483647)/2147483647,pts=[...pre],out=[];for(let i=0;i<n;i++){let best=null,bd=-1;for(let k=0;k<30;k++){const x=rr_()*W,y=rr_()*H;if(!free(x,y,r,lab))continue;let d=1e9;for(const p of pts)d=Math.min(d,Math.hypot(p.x-x,p.y-y));if(d>bd){bd=d;best={x,y}}}best=best||{x:rr_()*W,y:rr_()*H};pts.push(best);out.push(best)}return out}
 const P=[];for(let i=0;i<N;i++){const k=1+Math.floor(-Math.log(1-rnd())*1.6),ms=[...Array(11).keys()].sort(()=>rnd()-.5).slice(0,Math.min(6,k)),a=rnd()*TAU2;P.push({ms,face:POOL[Math.floor(rnd()*320)],a,jit:rnd()*2-1,del:rnd()*.9})}
 const BACK=bestCand(N,14,11,false,[ME,{x:ME.x+40,y:ME.y},{x:ME.x-40,y:ME.y},{x:ME.x,y:ME.y+40},{x:ME.x,y:ME.y-40}]);P.forEach((p,i)=>{p.back=BACK[i];p.from={x:p.back.x+Math.cos(p.a)*1400,y:p.back.y+Math.sin(p.a)*1400}});
 const FRONT={};function frontOf(M){if(FRONT[M])return FRONT[M];const js=P.filter(p=>p.ms.includes(M)),pos=bestCand(js.length,44,101+M*7,true,[ME,{x:ME.x+60,y:ME.y},{x:ME.x-60,y:ME.y},{x:ME.x,y:ME.y+60},{x:ME.x,y:ME.y-60}]),m=new Map();js.forEach((p,i)=>m.set(p,pos[i]));return FRONT[M]=m}
-const FS=92,BS=44,YS=150; // front and back face sizes on 1920 × 1080 (E1 landscape ×0.72 of the phone size)
-function place(p,M){const f=M!=null&&frontOf(M).get(p);return f?{x:f.x,y:f.y,s:FS*(1+.13*p.jit),a:1,on:1}:{x:p.back.x,y:p.back.y,s:BS*(1+.13*p.jit),a:.22,on:0}}
-// the centre coin of E1: turns like a side of your dot. Old name rolls away in its own direction, gone by 42% of the turn; new one rolls in, sharp on landing
-function coinDraw(cx,cy,r,v,m,al){const phi=Math.atan2(v[1],v[0]),sq=Math.max(.05,v[2]);X.save();X.translate(cx,cy);X.rotate(phi);X.scale(sq,1);X.rotate(-phi);
- X.globalAlpha=al;X.fillStyle='#b30000';X.beginPath();X.arc(-v[0]*r*.06,-v[1]*r*.06,r,0,TAU2);X.fill();X.fillStyle='#f00';X.beginPath();X.arc(0,0,r,0,TAU2);X.fill();X.beginPath();X.arc(0,0,r*.97,0,TAU2);X.clip();
- const L=MS[m].replace('Omni-Channel','Omni- Channel').replace('-Obsessed','- Obsessed').split(' ');let f=Math.round(r*.27);X.font=`700 ${f}px Anuphan`;const mw=Math.max(...L.map(l=>X.measureText(l).width));if(mw>r*1.5)f=Math.floor(f*r*1.5/mw);if(L.length*f*1.12>r*1.45)f=Math.floor(r*1.45/(L.length*1.12));
- X.fillStyle='#fff';X.textAlign='center';X.textBaseline='middle';X.font=`700 ${f}px Anuphan`;L.forEach((l,i)=>X.fillText(l,0,(i-(L.length-1)/2)*f*1.12));X.restore();X.globalAlpha=1}
-function coin(prev,M,u,al=1){const ee=turnEase(u),dir=m=>m*2.399+.6;const cue=prev==null||prev===M?[[M,Math.PI/2*(1-ee)*0,1]]:(ee<.42?[[prev,Math.PI/2*sm(ee/.42),1-sm((ee/.42-.55)/.45)]]:[[M,Math.PI/2*(1-sm((ee-.42)/.58)),sm((ee-.42)/.58/.3)]]);
- cue.forEach(([m,th,a])=>{if(a<=.01)return;const d=dir(m),v=[Math.cos(d)*Math.sin(th),Math.sin(d)*Math.sin(th),Math.cos(th)];coinDraw(LABEL.x+v[0]*CR*.35,LABEL.y+v[1]*CR*.35,CR,v,m,al*a)})}
+const FS=92,BS=44,YS=200; // front and back face sizes on 1920 × 1080 (E1 landscape ×0.72 of the phone size)
+function place(p,M){if(M===ON){const a=arrowOf().get(p);return{x:a.x,y:a.y,s:FS*.62*(1+.13*p.jit),a:1,on:1}}const f=M!=null&&frontOf(M).get(p);return f?{x:f.x,y:f.y,s:FS*(1+.13*p.jit),a:1,on:1}:{x:p.back.x,y:p.back.y,s:BS*(1+.13*p.jit),a:.22,on:0}}
+// ===== centre coin: copied from the Everyone engine (e2z render4), unchanged =====
+const ON=11,MSN=m=>m===ON?'Our Next Move':MS[m],SIDE=m=>m===ON?0:m+1;
+function coin(cx,cy,r,v,m0,m1,mix,blur,dx,dy,al){const phi=Math.atan2(v[1],v[0]),sq=Math.max(.05,v[2]);X.save();X.translate(cx,cy);X.rotate(phi);X.scale(sq,1);X.rotate(-phi);
+ X.globalAlpha=al;X.fillStyle='#b30000';X.beginPath();X.arc(-v[0]*r*.06,-v[1]*r*.06,r,0,TAU2);X.fill();X.fillStyle='#f00';X.beginPath();X.arc(0,0,r,0,TAU2);X.fill();
+ X.beginPath();X.arc(0,0,r*.97,0,TAU2);X.clip();
+ // same line breaks as the sides of your dot: one word per line, hyphenated words split after the hyphen; shrink to fit
+ const lines=m=>{const L=MSN(m).replace('Omni-Channel','Omni- Channel').replace('-Obsessed','- Obsessed').split(' ');let f=Math.round(r*(m===ON?.34:.27));X.font=`700 ${f}px Anuphan,sans-serif`;
+  const mw=Math.max(...L.map(l=>X.measureText(l).width)),lim=r*1.5,lh=f*1.12,hlim=r*1.45;if(mw>lim)f=Math.floor(f*lim/mw);if(L.length*f*1.12>hlim)f=Math.floor(hlim/(L.length*1.12));return{L,f}};
+ // blur: the name is also drawn small and scaled up, which smears it; the faster the lean, the more of that blurry copy shows
+ const TB=coin.tb||(coin.tb=document.createElement('canvas'));
+ const draw=(m,a,off)=>{if(a<=.01)return;const{L,f}=lines(m),put=(c,sc)=>{c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font=`700 ${f*sc}px Anuphan,sans-serif`;L.forEach((l,i)=>c.fillText(l,0,(i-(L.length-1)/2)*f*1.12*sc))};
+  const ox=dx*off,oy=dy*off;X.save();X.translate(ox,oy);X.globalAlpha=al*a*(1-blur*.85);put(X,1);X.restore();
+  if(blur>.03){const sc=.14,S=Math.ceil(r*2*sc);if(TB.width!==S){TB.width=TB.height=S}const c=TB.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,S,S);c.translate(S/2,S/2);put(c,sc);X.globalAlpha=al*a*blur;X.imageSmoothingEnabled=true;X.drawImage(TB,ox-r,oy-r,r*2,r*2)}};
+ draw(m0,1-mix,-mix*r*.12);draw(m1,mix,(1-mix)*r*.12);X.restore();X.globalAlpha=1}
+
+const CT=turner(),CST={};
+// E1 cue: old name blurs and is gone by 42% of the turn; new one arrives blurred and is sharp when it lands
+function coinE(t,t0,prev,M,al=1){const k=SIDE(M),q=send(CT,k,t,1.15),ee=turnEase((t-t0)/1.15),r0=CR,Rs=r0*1.05,first=prev==null||prev===M;
+ const cue=first?[[M,1,0]]:(ee<.42?[[prev,1-sm((ee/.42-.55)/.45),sm(ee/.42)]]:[[M,sm((ee-.42)/(1-.42)/.3),1-sm((ee-.42)/(1-.42))]]);
+ cue.forEach(([m,a,b])=>{if(a<=.01)return;const n=rotq(q,TWELVE[SIDE(m)].n),x=LABEL.x+n[0]*Rs,y=LABEL.y+n[1]*Rs,key='c'+m,pv=CST[key]||[x,y],L=Math.hypot(x-pv[0],y-pv[1])||1;CST[key]=[x,y];
+  const v=un([n[0],n[1],Math.max(.04,n[2])]),aa=al*a*cl(n[2]*4+.6),bl=Math.min(1,b*1.2+L/30);
+  for(let g=4;g>=1;g--){if(bl<.05)break;const f=g/5*bl*2.4;coin(x-(x-pv[0])*f,y-(y-pv[1])*f,r0*(1+g*.01*bl),v,m,m,1,1,0,0,aa*.14)}
+  coin(x,y,r0,v,m,m,1,bl,(x-pv[0])/L,(y-pv[1])/L,aa)})}
+// Our Next Move (E5): everyone joins and the crowd forms the 45° arrow of the CI
+const ARR={x0:90,x1:W-90,y0:90,y1:H-90};ARR.mx=(ARR.x0+ARR.x1)/2;ARR.my=(ARR.y0+ARR.y1)/2;ARR.s=Math.min(ARR.x1-ARR.x0,ARR.y1-ARR.y0)*.66;
+const inA=(x,y)=>{const dx=x-ARR.mx,dy=y-ARR.my,u=(dx-dy)*Math.SQRT1_2/ARR.s,v=Math.abs(dx+dy)*Math.SQRT1_2/ARR.s;return u>-1&&(u<.2?v<.3:u<1&&v<.62*(1-u)/.8)};
+let ARROW=null;function arrowOf(){if(ARROW)return ARROW;let q=77;const r=()=>(q=(q*16807)%2147483647)/2147483647,pts=[ME],m=new Map();
+ for(const p of P){let best=null,bd=-1;for(let k=0;k<40;k++){const x=ARR.x0+r()*(ARR.x1-ARR.x0),y=ARR.y0+r()*(ARR.y1-ARR.y0);if(!inA(x,y)||!free(x,y,20,false))continue;let d=1e9;for(const o of pts)d=Math.min(d,Math.hypot(o.x-x,o.y-y));if(d>bd){bd=d;best={x,y}}}best=best||p.back;pts.push(best);m.set(p,best)}return ARROW=m}
 const lerp=(A,B,u)=>({x:A.x+(B.x-A.x)*u,y:A.y+(B.y-A.y)*u,s:A.s+(B.s-A.s)*u,a:A.a+(B.a-A.a)*u,on:A.on+(B.on-A.on)*u});
-function crowd(t,{from,to,u,dim=0}){const L=P.map(p=>{let d=lerp(place(p,from),place(p,to),turnEase(u));const v=io(cl((t-p.arr)/1.2));if(v<=0)return null;if(v<1)d={...d,x:p.from.x+(d.x-p.from.x)*v,y:p.from.y+(d.y-p.from.y)*v,a:d.a*cl(v*3)};return{p,d}}).filter(Boolean);
+function crowd(t,{from,to,u,dim=0}){const L=P.map(p=>{let d=lerp(place(p,from),place(p,to),turnEase(u));const v=io(cl((t-p.arr)/1.2));if(v<=0)return null;if(v<1){if(p.burst){d={...d,x:LABEL.x+(d.x-LABEL.x)*v,y:LABEL.y+(d.y-LABEL.y)*v,s:d.s*(.3+.7*v),a:d.a*cl(v*4)}}else{const ux=d.x-LABEL.x,uy=d.y-LABEL.y,l=Math.hypot(ux,uy)||1,fx=d.x+ux/l*1500,fy=d.y+uy/l*1500;d={...d,x:fx+(d.x-fx)*v,y:fy+(d.y-fy)*v,a:d.a*cl(v*3)}}}return{p,d}}).filter(Boolean);
  L.sort((a,b)=>a.d.on-b.d.on).forEach(({p,d})=>{X.globalAlpha=d.a*(1-dim);X.drawImage(p.face,d.x-d.s/2,d.y-d.s/2,d.s,d.s);if(d.on>.02){X.globalAlpha=d.on*(1-dim);X.strokeStyle='#f00';X.lineWidth=4;X.beginPath();X.arc(d.x,d.y,d.s/2,0,TAU2);X.stroke()}});X.globalAlpha=1}
 // mock QR
 const QM=(()=>{let s=3;const r=()=>(s=(s*48271)%2147483647)/2147483647,n=29,m=[];for(let i=0;i<n;i++){m[i]=[];for(let j=0;j<n;j++)m[i][j]=r()<.5}
@@ -202,39 +224,59 @@ function qr(pulse){const{x,y,w,h}=QR,p=1+.035*pulse;X.save();X.translate(x+w/2,y
 // words: thick white outline drawn as rings of fills (no strokeText on Thai, Safari)
 function say(lines,cx,cy,a,align='left'){if(a<=0)return;X.save();X.globalAlpha=a;X.textAlign=align;X.textBaseline='middle';let y=cy-lines.reduce((s,l)=>s+l.s*1.22,0)/2;
  for(const l of lines){y+=l.s*.61;X.font=`${l.w||700} ${l.s}px ${l.f||'Anuphan'}`;X.fillStyle='#fff';for(let i=0;i<16;i++){const g=i/16*TAU2,d=l.s*.16;X.fillText(l.t,cx+Math.cos(g)*d,y+Math.sin(g)*d)}X.fillStyle=l.c||'#000';X.fillText(l.t,cx,y);y+=l.s*.61}X.restore()}
-function youDot(t,s,x,y,k,has,fly,dur=1.15){const c=YOU.buf;s=Math.max(8,Math.round(s));if(c.width!==s)c.width=c.height=s;const q=send(YOU.tn,k,t,dur);
+function youDot(t,s,x,y,k,has,fly,dur=1.15,qo){const c=YOU.buf;s=Math.max(8,Math.round(s));if(c.width!==s)c.width=c.height=s;const q=qo||send(YOU.tn,k,t,dur);
  body(c,q,t,has,{W:s,geo:G,res:s<200?200:360,eyeK:3.1,faceZ:.9,ghost:0,face:YOU.face,fly,noText:s<180});X.drawImage(c,x-s/2,y-s/2)}
 const sceneAt=t=>{for(const s of SEQ)if(t<s.t0+s.s)return s;return SEQ[SEQ.length-1]};
 let lastK=0;
-{const J=SEQ.find(x=>x.id==='join'),Mv=SEQ.find(x=>x.id==='moves'),a0=J?J.t0+.6:0,b0=Mv?Mv.t0:a0+2,b1=Mv?Mv.t0+Mv.s*.92:b0+6;let q=5;const r=()=>(q=(q*16807)%2147483647)/2147483647;
- P.forEach((p,i)=>{p.arr=i<100?a0+p.del*1.4:b0+Math.pow((i-100)/(P.length-100),.8)*(b1-b0)+r()*.4})}
+// names exactly as the data sheet (p6.js GL / RL), each split the way Noi laid them out on Y
+const NAMES=[...Object.entries(P6.GL),...Object.entries(P6.RL)];
+let NL=null;function nameLayout(){if(NL)return NL;const f=30,k=f/57;X.font=`300 ${f}px Inter`;let q=41;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+ const boxes=[],R0=Y0.s*.36,keep=[[Y0.x-R0,Y0.y-R0,2*R0,2*R0],[QR.x-20,QR.y-20,QR.w+40,QR.h+40],[0,0,260,150],[W-520,0,520,180],[W/2-560,60,1120,120]];
+ const hit=(x,y,w,h)=>[...keep,...boxes.map(b=>b.r)].some(([a,b2,c,d])=>x<a+c+14&&x+w+14>a&&y<b2+d+14&&y+h+14>b2);
+ NL=NAMES.map(([nm,ws],i)=>{const x0=Math.min(...ws.map(w=>w[1])),y0=Math.min(...ws.map(w=>w[2]));const items=ws.map(([w,X2,Y2])=>({w:w.toUpperCase(),dx:(X2-x0)*k,dy:(Y2-y0)*k}));
+  const bw=Math.max(...items.map(o=>o.dx+X.measureText(o.w).width)),bh=Math.max(...items.map(o=>o.dy))+f;let best=null;
+  for(let tr=0;tr<400&&!best;tr++){const ang=r()*TAU2,rad=R0+30+r()*620,x=Y0.x+Math.cos(ang)*rad*1.55-bw/2,y=Y0.y+Math.sin(ang)*rad*.78-bh/2;if(x<30||y<150||x+bw>W-30||y+bh>H-30)continue;if(!hit(x,y,bw,bh))best={x,y}}
+  best=best||{x:40,y:200+i*30};const bx={nm,items,x:best.x,y:best.y,r:[best.x,best.y,bw,bh],f};boxes.push(bx);return bx});return NL}
+// Y's word motion (ys.js wordsAt): easeOutBack out of the dot with a small arc and turn, easeIn back
+function namesAt(lt,OUT,IN){const L=nameLayout(),{easeOutBack,easeIn}=P6.EASE;X.save();X.fillStyle='#000';X.textAlign='left';X.textBaseline='top';
+ L.forEach((b,i)=>{X.font=`300 ${b.f}px Inter`;const sg=i%2?1:-1;b.items.forEach((o,j)=>{const d=i*.045+j*.05,u=lt<IN?easeOutBack((lt-OUT-d)/.75):1-easeIn((lt-IN-d*.6)/.45);if(u<=.001)return;const m=Math.min(1,u),tx=b.x+o.dx,ty=b.y+o.dy;
+  X.save();X.translate(Y0.x+(tx-Y0.x)*u,Y0.y+(ty-Y0.y)*u+Math.sin(u*Math.PI)*40*sg);X.rotate((1-m)*.5*sg);X.scale(.35+.65*m,.35+.65*m);X.fillText(o.w,0,0);X.restore()})});X.restore()}
+function youTag(a=1){if(a<=0)return;const tx='Your Big Move';X.save();X.globalAlpha=a;X.font='700 30px Anuphan';const w=X.measureText(tx).width+40,h=54,x=ME.x-w/2,y=ME.y+YS/2+16;
+ X.shadowColor='rgba(0,0,0,.18)';X.shadowBlur=12;X.shadowOffsetY=4;X.fillStyle='#fff';rr(x,y,w,h,16);X.fill();X.shadowColor='transparent';X.fillStyle='#000';X.textAlign='center';X.textBaseline='middle';X.fillText(tx,ME.x,y+h/2+1);X.restore()}
+const cq=(t,M)=>send(CT,SIDE(M),t,1.15);
+{const J=SEQ.find(x=>x.id==='join'),Mv=SEQ.find(x=>x.id==='moves'),a0=J?J.t0-.5:0,b0=Mv?Mv.t0:a0+2,b1=Mv?Mv.t0+Mv.s*.92:b0+6;let q=5;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+ P.forEach((p,i)=>{p.burst=i<100;p.arr=i<100?a0+p.del*.5:b0+Math.pow((i-100)/(P.length-100),.8)*(b1-b0)+r()*.4})}
 function frame(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff';X.fillRect(0,0,W,H);const S=sceneAt(t),u=(t-S.t0)/S.s,lt=t-S.t0,fade=(a,b=.4)=>sm(lt/a)*(1-sm((lt-(S.s-b))/b));
  const TX=1000,TW=860,TY=H*.42,has=[];let k=0,fly=0,pulse=.15*Math.sin(t*2);
  if(S.id==='you'){const g=arrive(cl(lt/.9));X.save();X.translate(Y0.x,Y0.y);X.scale(.6+.4*g,.6+.4*g);X.translate(-Y0.x,-Y0.y);X.globalAlpha=cl(lt/.4);youDot(t,Y0.s,Y0.x,Y0.y,0,[],0);X.restore();
-  const a=fade(.4);say(fitL([{t:S.title,s:80}],TW),TX,TY-150,a);if(KV.complete&&a>0){X.globalAlpha=a;const kw=620,kh=kw*169/683;X.drawImage(KV,TX,TY-60,kw,kh);X.globalAlpha=1}}
- else if(S.id==='build'){const n=S.ms.length,per=S.s/n,i=Math.min(n-1,Math.floor(lt/per)),li=lt-i*per;S.ms.slice(0,i+1).forEach(m=>has.push(m));
-  const fl=[];fl[S.ms[i]+1]=1-arrive(cl((li-.1)/.8));k=li>.5?S.ms[i]+1:(i?S.ms[i-1]+1:0);youDot(t,Y0.s,Y0.x,Y0.y,k,has,fl);
-  const a=fade(.35,.001)*(S.s-lt<.3?sm((S.s-lt)/.3):1),ca=a*sm((li-.45)/.4);say(fitL([{t:S.title,s:56}],TW),TX,TY-210,a);const nm=fitL([{t:MS[S.ms[i]],s:80,c:'#f00'}],TW);say(nm,TX,TY-130+nm.length*49,ca);say(fitL([{t:MSD[S.ms[i]],s:40,w:400}],500),TX,TY+20+nm.length*98,ca)}
- else if(S.id==='yours'){YOU.ms.forEach(m=>has.push(m));youDot(t,Y0.s,Y0.x,Y0.y,0,has,0);say(fitL([{t:'ทุกสิ่งที่คุณทำ...',s:72},{t:'สร้างแรงกระเพื่อม',s:96,c:'#f00'}],TW),TX,TY,fade(.35))}
- else if(S.id==='join'){YOU.ms.forEach(m=>has.push(m));const g=io(cl((lt-.2)/2.2));crowd(t,{from:null,to:null,u:1});
-  const x=Y0.x+(ME.x-Y0.x)*g,y=Y0.y+(ME.y-Y0.y)*g,s=Y0.s+(YS-Y0.s)*g;youDot(t,s,x,y,0,has,0);
-  if(g>.9){X.globalAlpha=sm((g-.9)*10);X.strokeStyle='#f00';X.lineWidth=5;X.beginPath();X.arc(ME.x,ME.y,YS/2,0,TAU2);X.stroke();X.globalAlpha=1}
-  say([{t:S.title,s:72},{t:S.big,s:104,c:'#f00'}],W*.42,H*.66,sm((lt-1.2)/.5)*(1-sm((lt-(S.s-.35))/.35)),'center')}
+  const a=fade(.4);say([{t:S.title,s:54}],W/2,112,a,'center');}
+ else if(S.id==='build'){const P5=P6.PICK,ms=S.ms,sp=1+P5.act*(ms.length-1)/10,hd=P5.hold/sp,dur=P5.turn/sp,per=(P5.hold+P5.turn)/sp,FLYd=P5.turn*P5.flyK,I=hd+FLYd+hd;ms.forEach(m=>has.push(m));let fl=0;
+  if(lt<I){const TT=(lt-hd)/FLYd;fl=[];ms.forEach((m,j)=>{const st=j*P5.stag/Math.max(1,ms.length-1);fl[m+1]=lt<hd?1:1-arrive(cl((TT-st)/(1-P5.stag)))});k=0}
+  else{const n=Math.floor((lt-I)/per),i=n%(ms.length+1);k=i?ms[i-1]+1:0}
+  youDot(t,Y0.s,Y0.x,Y0.y,k,has,fl,dur);say([{t:S.title,s:54}],W/2,112,fade(.35),'center')}
+ else if(S.id==='yours'){YOU.ms.forEach(m=>has.push(m));crowd(t,{from:null,to:null,u:1});youDot(t,Y0.s,Y0.x,Y0.y,0,has,0);namesAt(lt,.3,S.s-1.2);say([{t:'ทุกสิ่งที่คุณทำ...สร้างแรงกระเพื่อม',s:54}],W/2,112,fade(.35),'center')}
+ else if(S.id==='join'){YOU.ms.forEach(m=>has.push(m));const g=io(cl((lt-.2)/2.2));const mv0=(SCENES.find(x=>x.id==='moves')||{ms:[0]}).ms[0];crowd(t,{from:null,to:null,u:1});const cg=arrive(cl((lt-1.5)/.9));if(lt>=1.5){X.save();X.translate(LABEL.x,LABEL.y);X.scale(cg,cg);X.translate(-LABEL.x,-LABEL.y);coinE(t,S.t0+1.5,null,mv0,cl(cg*2));X.restore()}
+  const x=Y0.x+(ME.x-Y0.x)*g,y=Y0.y+(ME.y-Y0.y)*g,s=Y0.s+(YS-Y0.s)*g;youDot(t,s,x,y,0,has,0,1.15,lt>1.5?cq(t,mv0):null);
+  if(g>.9){X.globalAlpha=sm((g-.9)*10);X.strokeStyle='#f00';X.lineWidth=5;X.beginPath();X.arc(ME.x,ME.y,YS/2,0,TAU2);X.stroke();X.globalAlpha=1;youTag(sm((g-.9)*10))}
+  say([{t:S.title,s:72},{t:S.big,s:104,c:'#f00'}],W/2,H*.88,sm((lt-1.2)/.5)*(1-sm((lt-(S.s-.35))/.35)),'center')}
  else if(S.id==='moves'){YOU.ms.forEach(m=>has.push(m));const n=S.ms.length,per=S.s/n,i=Math.min(n-1,Math.floor(lt/per)),li=lt-i*per,M=S.ms[i],prev=i?S.ms[i-1]:null;
-  crowd(t,{from:prev,to:M,u:li/1.15});youDot(t,YS,ME.x,ME.y,0,has,0);X.strokeStyle='#f00';X.lineWidth=5;X.beginPath();X.arc(ME.x,ME.y,YS/2,0,TAU2);X.stroke();
+  crowd(t,{from:prev,to:M,u:li/1.15});youDot(t,YS,ME.x,ME.y,0,has,0,1.15,cq(t,M));X.strokeStyle='#f00';X.lineWidth=5;X.beginPath();X.arc(ME.x,ME.y,YS/2,0,TAU2);X.stroke();youTag();
   // E family: the title is the centre coin itself, nothing else on screen
-  const gin=i?1:arrive(cl(li/.8)),gout=i===n-1?1-sm((li-(per-.45))/.45):1;X.save();X.translate(LABEL.x,LABEL.y);X.scale(gin,gin);X.translate(-LABEL.x,-LABEL.y);coin(prev,M,li/1.15,gout);X.restore()}
+  const gin=1,gout=1;X.save();X.translate(LABEL.x,LABEL.y);X.scale(gin,gin);X.translate(-LABEL.x,-LABEL.y);coinE(t,S.t0+i*per,prev,M,gout);X.restore()}
+ else if(S.id==='next'){YOU.ms.forEach(m=>has.push(m));const mv=SCENES.find(x=>x.id==='moves'),last=mv?mv.ms.slice(-1)[0]:0;
+  crowd(t,{from:last,to:ON,u:lt/1.15});youDot(t,YS,ME.x,ME.y,0,has,0,1.15,cq(t,ON));X.strokeStyle='#f00';X.lineWidth=5;X.beginPath();X.arc(ME.x,ME.y,YS/2,0,TAU2);X.stroke();youTag(1-sm((lt-(S.s-.45))/.45));
+  const go=1-sm((lt-(S.s-.45))/.45);coinE(t,S.t0,last,ON,go)}
  else if(S.id==='cta'){const f=io(cl(lt/1.4))*(1-io((lt-(S.s-1))/1)),Z=1+1.2*f,tx=ME.x+(W*.78-ME.x)*f,ty=ME.y+(H*.36-ME.y)*f;X.setTransform(Z,0,0,Z,tx-Z*ME.x,ty-Z*ME.y);
-  const last=(SCENES.find(x=>x.id==='moves')||{ms:[null]}).ms.slice(-1)[0];crowd(t,{from:last,to:null,u:lt/1.15,dim:.4*f});const go=sm((lt-.3)/.6);if(go<1){X.globalAlpha=1-go;youDot(t,YS,ME.x,ME.y,0,[],0);X.globalAlpha=1}
+  const last=SEQ.some(x=>x.id==='next')?ON:(SCENES.find(x=>x.id==='moves')||{ms:[null]}).ms.slice(-1)[0];crowd(t,{from:last,to:null,u:lt/1.15,dim:.4*f});const go=sm((lt-.3)/.6);if(go<1){X.globalAlpha=1-go;youDot(t,YS,ME.x,ME.y,0,[],0,1.15,cq(t,ON));X.globalAlpha=1}
   X.save();X.globalAlpha=go;X.setLineDash([9,7]);X.strokeStyle='#f00';X.lineWidth=4+2*(.5+.5*Math.sin(t*5.2));X.beginPath();X.arc(ME.x,ME.y,YS/2-2,0,TAU2);X.stroke();X.setLineDash([]);X.fillStyle='#f00';X.font='700 38px Anuphan';X.textAlign='center';X.textBaseline='middle';X.fillText('?',ME.x,ME.y+2);X.restore();
   X.setTransform(1,0,0,1,0,0);say(fitL([{t:S.big,s:88,c:'#f00'},{t:S.url,s:56}],1300),W*.36,H*.52,sm((lt-.9)/.4)*(1-sm((lt-(S.s-.35))/.35)),'center');pulse=.5+.5*Math.sin(t*6)}
  X.setTransform(1,0,0,1,0,0);qr(pulse);
- if(TL.complete)X.drawImage(TL,48,44,150,68);
+ if(TL.complete)X.drawImage(TL,48,44,150,68);if(KV.complete){const kw=420,kh=kw*169/683;X.drawImage(KV,W-48-kw,40,kw,kh)}
  if(Q.get('mock')!=='0'){X.fillStyle='#999';X.font='400 20px Anuphan';X.textAlign='right';X.fillText('QR จำลอง · หน้าคนสมมติ',QR.x+QR.w,QR.y-18)}
  if(Q.has('tc'))document.getElementById('tc').textContent=S.id+' · '+t.toFixed(1)+' / '+LOOP.toFixed(1)+' s'}
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}addEventListener('resize',fit);fit();
 const t0=performance.now(),STILL=Q.get('t');
 function loop(n){frame(((n-t0)/1000)%LOOP);requestAnimationFrame(loop)}
-Promise.all(['400 40px Anuphan','600 30px Anuphan','700 40px Anuphan'].map(f=>document.fonts.load(f,'ก a'))).then(()=>document.fonts.ready).then(()=>{if(STILL!==null){const T=+STILL;for(let a=Math.max(0,T-1.6);a<T;a+=1/30)frame(a);frame(T)}else requestAnimationFrame(loop)});
+Promise.all(['400 40px Anuphan','600 30px Anuphan','700 40px Anuphan','300 30px Inter'].map(f=>document.fonts.load(f,'ก a'))).then(()=>document.fonts.ready).then(()=>{if(STILL!==null){const T=+STILL;for(let a=Math.max(0,T-1.6);a<T;a+=1/30)frame(a);frame(T)}else requestAnimationFrame(loop)});
 window.L1={SCENES,SEQ,LOOP};
 </script></body></html>
