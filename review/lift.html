@@ -174,9 +174,9 @@ const POOL=(()=>{const out=[];let q=99;const r=()=>(q=(q*16807)%2147483647)/2147
   out.push(c)}return out})();
 // crowd, E family rules (E1/E2): whoever joined the milestone on screen comes to the front layer, spread over the frame
 // with a red ring and about ±13% size; everyone else waits small and faint on the back layer. Moves use turnEase.
-const QR={w:222,h:262},QRP=24,QRS=174,_q=(QR.x=1920-48-222,QR.y=1080-44-262),LOGO={x:0,y:0,w:240,h:140},KVR={x:W-560,y:0,w:560,h:210},LABEL={x:W/2,y:H/2,rx:330,ry:390},CR=240,N=420;
+const QR={w:222,h:346},QRP=24,QRS=174,QRT=84,_q=(QR.x=1920-48-222,QR.y=1080-44-346),LOGO={x:0,y:0,w:240,h:140},KVR={x:W-560,y:0,w:560,h:210},LABEL={x:W/2,y:H/2,rx:330,ry:390},CR=240,N=420;
 const ME={x:1420,y:330};
-const free=(x,y,r,lab)=>!(x>QR.x-100-r&&y>QR.y-110-r)&&!(x<LOGO.w+r&&y<LOGO.h+r)&&!(x>KVR.x-r&&y<KVR.h+r)&&x>r&&x<W-r&&y>r&&y<H-r&&!(lab&&((x-LABEL.x)/(LABEL.rx+r))**2+((y-LABEL.y)/(LABEL.ry+r))**2<1)&&!(lab&&Math.abs(x-LABEL.x)<420+r&&Math.abs(y-(LABEL.y+CR+82))<62+r);
+const free=(x,y,r,lab)=>!(x>QR.x-30-r&&y>QR.y-30-r)&&!(x<LOGO.w+r&&y<LOGO.h+r)&&!(x>KVR.x-r&&y<KVR.h+r)&&x>r&&x<W-r&&y>r&&y<H-r&&!(lab&&((x-LABEL.x)/(LABEL.rx+r))**2+((y-LABEL.y)/(LABEL.ry+r))**2<1)&&!(lab&&Math.abs(x-LABEL.x)<420+r&&Math.abs(y-(LABEL.y+CR+82))<62+r);
 function bestCand(n,r,seed,lab,pre=[]){let q=seed;const rr_=()=>(q=(q*16807)%2147483647)/2147483647,pts=[...pre],out=[];for(let i=0;i<n;i++){let best=null,bd=-1;for(let k=0;k<30;k++){const x=rr_()*W,y=rr_()*H;if(!free(x,y,r,lab))continue;let d=1e9;for(const p of pts)d=Math.min(d,Math.hypot(p.x-x,p.y-y));if(d>bd){bd=d;best={x,y}}}best=best||{x:rr_()*W,y:rr_()*H};pts.push(best);out.push(best)}return out}
 const P=[];for(let i=0;i<N;i++){const k=1+Math.floor(-Math.log(1-rnd())*1.6),ms=[...Array(11).keys()].sort(()=>rnd()-.5).slice(0,Math.min(6,k)),a=rnd()*TAU2;P.push({ms,face:POOL[Math.floor(rnd()*320)],a,jit:rnd()*2-1,del:rnd()*.9})}
 const BACK=bestCand(N,14,11,false,[ME,{x:ME.x+40,y:ME.y},{x:ME.x-40,y:ME.y},{x:ME.x,y:ME.y+40},{x:ME.x,y:ME.y-40}]);P.forEach((p,i)=>{p.back=BACK[i];p.from={x:p.back.x+Math.cos(p.a)*1400,y:p.back.y+Math.sin(p.a)*1400}});
@@ -220,7 +220,7 @@ const QM=(()=>{let s=3;const r=()=>(s=(s*48271)%2147483647)/2147483647,n=29,m=[]
 function rr(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.arcTo(x+w,y+h,x,y+h,r);X.arcTo(x,y+h,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath()}
 function qr(pulse){const{x,y,w,h}=QR,p=1+.035*pulse;X.save();X.translate(x+w/2,y+h/2);X.scale(p,p);X.translate(-(x+w/2),-(y+h/2));
  X.fillStyle='#fff';X.strokeStyle='#000';X.lineWidth=4;rr(x,y,w,h,18);X.fill();X.stroke();
- const n=29,sz=QRS,u=sz/n,ox=x+QRP,oy=y+QRP;X.fillStyle='#000';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(QM[i][j])X.fillRect(ox+j*u,oy+i*u,u+.5,u+.5);
+ const n=29,sz=QRS,u=sz/n,ox=x+QRP,oy=y+QRP+QRT;X.fillStyle='#f00';X.font='700 26px Anuphan';X.textAlign='center';X.textBaseline='alphabetic';X.fillText('ร่วมสร้าง',x+w/2,y+QRP+26);X.fillText('Big Move ของคุณ',x+w/2,y+QRP+62);X.fillStyle='#000';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(QM[i][j])X.fillRect(ox+j*u,oy+i*u,u+.5,u+.5);
  X.fillStyle='#000';X.font='600 22px Anuphan';X.textAlign='center';X.textBaseline='alphabetic';X.fillText('bigmoves.true.th',x+w/2,y+h-QRP+2);X.restore()}
 // words: thick white outline drawn as rings of fills (no strokeText on Thai, Safari)
 function say(lines,cx,cy,a,align='left'){if(a<=0)return;X.save();X.globalAlpha=a;X.textAlign=align;X.textBaseline='middle';const lh=l=>l.s*1.34;let y0=cy-lines.reduce((s2,l)=>s2+lh(l),0)/2;const pos=[];for(const l of lines){pos.push(y0+lh(l)/2);y0+=lh(l)}
@@ -290,8 +290,7 @@ function frame(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff';X.fillRect(0,0,
   X.save();X.globalAlpha=cl(it/.35);X.translate(cx,cy);X.scale(sc,sc);if(TL.complete)X.drawImage(TL,-w/2,-h/2,w,h);X.restore()}
  {const a=cl((it-2.3)/.35),gr=oe((it-2.3)/.9),mv=io(cl((it-3.9)/.9)),kw=420,kh=kw*169/683,bw=kw,bh=kh+44,sc=L2(2.4*(.5+.5*gr),1,mv),rx=W-48-kw+bw/2,ry=84-44+bh/2,cx=L2(W/2,rx,mv),cy=L2(H/2,ry,mv);
   if(a>0){X.save();X.globalAlpha=a;X.translate(cx,cy);X.scale(sc,sc);X.translate(-bw/2,-bh/2);X.fillStyle='#000';X.font='600 34px Anuphan';X.textAlign='left';X.textBaseline='alphabetic';X.fillText('เพราะคุณคือ',6,34);if(KV.complete)X.drawImage(KV,0,44,kw,kh);X.restore()}}}
- X.fillStyle='#f00';X.font='700 28px Anuphan';X.textAlign='right';X.textBaseline='alphabetic';X.fillText('ร่วมสร้าง',QR.x+QR.w,QR.y-52);X.fillText('Big Move ของคุณ',QR.x+QR.w,QR.y-16);
- if(Q.get('mock')!=='0'){X.fillStyle='#999';X.font='400 18px Anuphan';X.textAlign='right';X.fillText('QR จำลอง · หน้าคนสมมติ',QR.x+QR.w,H-14)}
+  if(Q.get('mock')!=='0'){X.fillStyle='#999';X.font='400 18px Anuphan';X.textAlign='right';X.fillText('QR จำลอง · หน้าคนสมมติ',QR.x+QR.w,H-14)}
  if(Q.has('tc'))document.getElementById('tc').textContent=S.id+' · '+t.toFixed(1)+' / '+LOOP.toFixed(1)+' s'}
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}addEventListener('resize',fit);fit();
 const t0=performance.now(),STILL=Q.get('t');
