@@ -223,7 +223,7 @@ function qr(pulse){const{x,y,w,h}=QR,p=1+.035*pulse;X.save();X.translate(x+w/2,y
  const n=29,sz=QRS,u=sz/n,ox=x+QRP,oy=y+QRP+QRT;X.font='700 100px Anuphan';const cf=100*sz/X.measureText('Big Move ของคุณ').width;X.fillStyle='#f00';X.font=`700 ${cf}px Anuphan`;X.textAlign='center';X.textBaseline='alphabetic';X.fillText('ร่วมสร้าง',x+w/2,y+QRP+cf*.95);X.fillText('Big Move ของคุณ',x+w/2,y+QRP+cf*2.2);X.fillStyle='#000';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(QM[i][j])X.fillRect(ox+j*u,oy+i*u,u+.5,u+.5);
  X.fillStyle='#000';X.font='600 22px Anuphan';X.textAlign='center';X.textBaseline='alphabetic';X.fillText('bigmoves.true.th',x+w/2,y+h-QRP+2);X.restore()}
 // words: thick white outline drawn as rings of fills (no strokeText on Thai, Safari)
-function say(lines,cx,cy,a,align='left'){if(a<=0)return;X.save();X.globalAlpha=a;X.textAlign=align;X.textBaseline='middle';const lh=l=>l.s*1.34;let y0=cy-lines.reduce((s2,l)=>s2+lh(l),0)/2;const pos=[];for(const l of lines){pos.push(y0+lh(l)/2);y0+=lh(l)}
+function say(lines,cx,cy,a,align='left'){if(a<=0)return;X.save();const k=1-Math.pow(1-cl(a),3);X.translate(cx,cy);X.scale(k,k);X.translate(-cx,-cy);X.textAlign=align;X.textBaseline='middle';const lh=l=>l.s*1.34;let y0=cy-lines.reduce((s2,l)=>s2+lh(l),0)/2;const pos=[];for(const l of lines){pos.push(y0+lh(l)/2);y0+=lh(l)}
  // pass 1: every white outline (so no outline covers the line above), pass 2: the letters
  lines.forEach((l,i)=>{X.font=`${l.w||700} ${l.s}px ${l.f||'Anuphan'}`;X.fillStyle='#fff';const d=Math.max(3,l.s*.085);for(let k=0;k<24;k++){const g=k/24*TAU2;X.fillText(l.t,cx+Math.cos(g)*d,pos[i]+Math.sin(g)*d)}});
  lines.forEach((l,i)=>{X.font=`${l.w||700} ${l.s}px ${l.f||'Anuphan'}`;X.fillStyle=l.c||'#000';X.fillText(l.t,cx,pos[i])});X.restore()}
