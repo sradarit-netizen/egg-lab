@@ -231,6 +231,9 @@ function youDot(t,s,x,y,k,has,fly,dur=1.15,qo){const c=YOU.buf;s=Math.max(8,Math
  body(c,q,t,has,{W:s,geo:G,res:s<200?200:360,eyeK:3.1,faceZ:.9,ghost:0,face:YOU.face,fly,noText:s<180});X.drawImage(c,x-s/2,y-s/2)}
 const sceneAt=t=>{for(const s of SEQ)if(t<s.t0+s.s)return s;return SEQ[SEQ.length-1]};
 let lastK=0;
+// the assembly is drawn into a screen-wide buffer, so sides can fly in from the far edges of the screen without being cut
+const BIGB=document.createElement('canvas');BIGB.width=BIGB.height=W;
+function bigDot(t,has,fl){const q=send(YOU.tn,0,t,1.15);body(BIGB,q,t,has,{W:W,sc:Y0.s/W,geo:G,res:900,eyeK:3.1,faceZ:.9,ghost:0,face:YOU.face,fly:fl,flyD:4.2});X.drawImage(BIGB,Y0.x-W/2,Y0.y-W/2)}
 // names exactly as the data sheet (p6.js GL / RL), each split the way Noi laid them out on Y
 const NAMES=[...Object.entries(P6.GL),...Object.entries(P6.RL)];
 let NL=null;function nameLayout(){if(NL)return NL;const f=30,k=f/57;X.font=`300 ${f}px Inter`;let q=41;const r=()=>(q=(q*16807)%2147483647)/2147483647;
@@ -256,8 +259,8 @@ function frame(t){X.setTransform(1,0,0,1,0,0);X.fillStyle='#fff';X.fillRect(0,0,
  else if(S.id==='build'){const ms=S.ms,hd=.5,gap=.45,fd=.7;ms.forEach(m=>has.push(m));
   // Y5 assembly, one side at a time: each milestone's side flies in from its own direction, name on it, until all 11 are on. No spin after.
   const fl=[];ms.forEach((m,j)=>{fl[m+1]=1-arrive(cl((lt-hd-j*gap)/fd))});
-  youDot(t,Y0.s,Y0.x,Y0.y,0,has,fl,1.15);say([{t:S.title,s:54}],W/2,112,fade(.35),'center')}
- else if(S.id==='yours'){YOU.ms.forEach(m=>has.push(m));crowd(t,{from:null,to:null,u:1});youDot(t,Y0.s,Y0.x,Y0.y,0,has,0);namesAt(lt,.3,S.s-1.2);say([{t:'ทุกสิ่งที่คุณทำ...สร้างแรงกระเพื่อม',s:54}],W/2,112,fade(.35),'center')}
+  bigDot(t,has,fl);say([{t:S.title,s:54}],W/2,112,fade(.35),'center')}
+ else if(S.id==='yours'){YOU.ms.forEach(m=>has.push(m));crowd(t,{from:null,to:null,u:1});namesAt(lt,.3,S.s-1.2);youDot(t,Y0.s,Y0.x,Y0.y,0,has,0);say([{t:'ทุกสิ่งที่คุณทำ...สร้างแรงกระเพื่อม',s:54}],W/2,112,fade(.35),'center')}
  else if(S.id==='join'){YOU.ms.forEach(m=>has.push(m));const mv0=(SCENES.find(x=>x.id==='moves')||{ms:[0]}).ms[0];crowd(t,{from:null,to:null,u:1});
   // in the centre, your dot turns to the first milestone with the same rotation as the coin, and becomes the coin
   const q=cq(t,mv0),mx=sm((lt-.75)/.5),g=io(cl((lt-1.2)/1.6)),x=Y0.x+(ME.x-Y0.x)*g,y=Y0.y+(ME.y-Y0.y)*g,s2=Y0.s+(YS-Y0.s)*g;
